@@ -33,6 +33,6 @@ R14为100个连续案例，非随机试验。无统一分手分数。暴力情�
 
 ## 可回查依据
 
-R14、R01、S01、N03、N04，见[来源目录](../sources/bibliography.md)。
+R14、R01、N03、N04，见[来源目录](../sources/bibliography.md)。
 
 需要记录时使用[咨询工作表](../../resources/consultation-workbook.md)。返回[知识地图](index.md)。

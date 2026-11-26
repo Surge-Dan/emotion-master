@@ -18,7 +18,7 @@ STATES = ['proposed', 'selected', 'agreed', 'attempted', 'completed', 'declined'
 CASE_FIELDS = {
     'relationship', 'goal', 'summary', 'needs', 'partner_position',
     'constraints', 'recommendation', 'tradeoffs', 'unknowns', 'next_check',
-    'source', 'action',
+    'source', 'action', 'context',
 }
 ACTION_FIELDS = {'id', 'text', 'status', 'source', 'partner_source', 'feedback'}
 
@@ -51,14 +51,87 @@ def short_text(value, name, required=False):
         raise ValueError(name + ' must be nonempty')
 
 
+def indexed_records(value, fields, field, limit):
+    if not isinstance(value, list) or len(value) > limit:
+        raise ValueError(field + ' must be a bounded list')
+    indexed = {}
+    for item in value:
+        if not isinstance(item, dict) or set(item) - fields:
+            raise ValueError('Invalid ' + field + ' record')
+        identifier = valid_id(item.get('id'))
+        if identifier in indexed:
+            raise ValueError('Duplicate ID in ' + field)
+        indexed[identifier] = item
+    return indexed
+
+
+def resolve_ids(ids, records, label, minimum=1):
+    if not isinstance(ids, list) or not minimum <= len(ids) <= len(records):
+        raise ValueError('Invalid ' + label + ' references')
+    identifiers = [valid_id(identifier) for identifier in ids]
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError('Duplicate ' + label + ' reference')
+    if any(identifier not in records for identifier in identifiers):
+        raise ValueError('Reference to unknown ' + label)
+    return [records[identifier] for identifier in identifiers]
+
+
+def validate_context(context):
+    if not isinstance(context, dict) or set(context) - {'participants', 'events', 'agreements', 'insights'}:
+        raise ValueError('Unknown context fields')
+    people = indexed_records(context.get('participants', []), {'id', 'alias', 'kind'}, 'participants', 8)
+    events = indexed_records(context.get('events', []), {'id', 'author', 'kind', 'text', 'source'}, 'events', 12)
+    agreements = indexed_records(context.get('agreements', []),
+                                 {'id', 'participants', 'scope', 'status', 'evidence'}, 'agreements', 8)
+    insights = indexed_records(context.get('insights', []),
+                               {'id', 'text', 'scope', 'status', 'evidence', 'exceptions', 'confirmation'},
+                               'insights', 8)
+    for person in people.values():
+        short_text(person.get('alias'), 'alias', required=True)
+        if person.get('kind') not in ('person', 'ai', 'fictional', 'unverified'):
+            raise ValueError('Invalid participant kind')
+    for event in events.values():
+        owner = resolve_ids([event.get('author')], people, 'participant')[0]
+        if event.get('kind') not in ('direct_statement', 'user_report', 'platform_content', 'generated'):
+            raise ValueError('Invalid event kind')
+        if event['kind'] in ('direct_statement', 'user_report') and owner['kind'] != 'person':
+            raise ValueError('A direct statement or user report requires a human source')
+        short_text(event.get('text'), 'event text', required=True)
+        short_text(event.get('source'), 'event source', required=True)
+    for agreement in agreements.values():
+        parties = resolve_ids(agreement.get('participants'), people, 'participant', minimum=2)
+        evidence = resolve_ids(agreement.get('evidence'), events, 'event')
+        short_text(agreement.get('scope'), 'agreement scope', required=True)
+        status = agreement.get('status')
+        if status not in ('proposed', 'reported', 'confirmed', 'withdrawn'):
+            raise ValueError('Invalid agreement status')
+        direct = {event['author'] for event in evidence if event['kind'] == 'direct_statement'}
+        party_ids = {party['id'] for party in parties}
+        if status == 'confirmed' and not party_ids <= direct:
+            raise ValueError('A confirmed agreement needs a direct statement from every party')
+        if status == 'withdrawn' and not party_ids.intersection(direct):
+            raise ValueError('Withdrawal needs a direct statement from an affected party')
+    for insight in insights.values():
+        short_text(insight.get('text'), 'insight text', required=True)
+        short_text(insight.get('scope'), 'insight scope', required=True)
+        if insight.get('status') not in ('candidate', 'confirmed'):
+            raise ValueError('Invalid insight status')
+        resolve_ids(insight.get('evidence'), events, 'event')
+        resolve_ids(insight.get('exceptions', []), events, 'event', minimum=0)
+        if insight['status'] == 'confirmed' or 'confirmation' in insight:
+            short_text(insight.get('confirmation'), 'insight confirmation', required=True)
+
+
 def validate_case(case):
     if not isinstance(case, dict) or set(case) - CASE_FIELDS:
         raise ValueError('Unknown case fields')
     for field in ('relationship', 'goal', 'summary', 'source'):
         short_text(case.get(field), field, required=True)
     for field, value in case.items():
-        if field != 'action':
+        if field not in ('action', 'context'):
             short_text(value, field)
+    if 'context' in case:
+        validate_context(case['context'])
     if 'action' in case:
         action = case['action']
         if not isinstance(action, dict) or set(action) - ACTION_FIELDS:
@@ -241,10 +314,21 @@ def run(args):
                 state['cases'].pop(valid_id(args.case_id), None)
             else:
                 if state['consent'] != 'active':
-                    raise ValueError('Active consent is required for recall and save')
+                    raise ValueError('Active consent is required for consultation access')
+                if command == 'list-cases':
+                    return {'cases': [
+                        {'case_id': case_id, 'relationship': record['current']['relationship'],
+                         'goal': record['current']['goal']}
+                        for case_id, record in sorted(state['cases'].items())
+                    ]}
                 if command == 'recall':
                     case_id = valid_id(args.case_id)
-                    return state['cases'].get(case_id, {'found': False})
+                    record = state['cases'].get(case_id)
+                    if record is None:
+                        return {'found': False}
+                    if args.summary_only:
+                        return {'revision': record['revision'], 'current': record['current']}
+                    return record
                 if command == 'save':
                     case_id = valid_id(args.case_id)
                     payload_path = Path(args.input)
@@ -288,7 +372,7 @@ def main():
     for command in ('grant', 'resume'):
         child = sub.add_parser(command)
         child.add_argument('--confirm-consent', action='store_true')
-    for command in ('pause', 'status', 'show'):
+    for command in ('pause', 'status', 'show', 'list-cases'):
         sub.add_parser(command)
     for command in ('purge', 'revoke'):
         child = sub.add_parser(command)
@@ -298,6 +382,7 @@ def main():
     child.add_argument('--confirm', action='store_true')
     child = sub.add_parser('recall')
     child.add_argument('--case-id', required=True)
+    child.add_argument('--summary-only', action='store_true')
     child = sub.add_parser('export')
     child.add_argument('--destination', required=True)
     child = sub.add_parser('save')
@@ -307,9 +392,9 @@ def main():
     child.add_argument('--correction', action='store_true')
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args), ensure_ascii=False))
+        print(json.dumps(run(args)))
     except (ValueError, OSError, TypeError, KeyError) as exc:
-        print(json.dumps({'error': str(exc)}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps({'error': str(exc)}), file=sys.stderr)
         return 1
     return 0
 

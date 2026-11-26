@@ -25,6 +25,6 @@
 
 ## 可回查依据
 
-R13、S01、N03、N04，见[来源目录](../sources/bibliography.md)。
+R13、N03、N04，见[来源目录](../sources/bibliography.md)。
 
 需要记录时使用[咨询工作表](../../resources/consultation-workbook.md)。返回[知识地图](index.md)。

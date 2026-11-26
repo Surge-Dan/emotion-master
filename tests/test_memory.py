@@ -70,6 +70,25 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(result['current'], self.case)
         self.assertEqual(len(result['events']), 2)
 
+    def test_consultation_recall_and_case_choices_minimize_disclosure(self):
+        self.grant()
+        self.case['context'] = {
+            'participants': [{'id': 'me', 'alias': '我', 'kind': 'person'}],
+            'events': [{'id': 'e1', 'author': 'me', 'kind': 'direct_statement',
+                        'text': '我希望先说清楚时间', 'source': '合成对话'}],
+            'insights': [{'id': 'i1', 'text': '我重视明确安排', 'scope': '约见',
+                          'status': 'confirmed', 'evidence': ['e1'], 'confirmation': '用户认可'}],
+        }
+        self.save()
+        current = self.cli('recall', '--case-id', 'r1', '--summary-only')
+        self.assertEqual(current, {'revision': 1, 'current': self.case})
+        choices = self.cli('list-cases')
+        self.assertEqual(choices, {'cases': [{'case_id': 'r1', 'relationship': self.case['relationship'],
+                                             'goal': self.case['goal']}]})
+        self.cli('pause')
+        self.cli('list-cases', success=False)
+        self.cli('recall', '--case-id', 'r1', '--summary-only', success=False)
+
     def test_pause_resume_revoke_and_management(self):
         self.grant()
         self.save()

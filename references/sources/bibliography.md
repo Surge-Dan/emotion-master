@@ -368,26 +368,6 @@
 - 直接链接本次HTTP状态为200，阅读范围以以上记录为准。
 - [原始来源](https://www.court.gov.cn/zixun/xiangqing/452711.html)
 
-## S01 · Michael大麦哥，2026-10-19，爱情六主题与五问
-
-- 类型为原始蒸馏素材与开源实现。用途状态为按核查深度支持相关知识卡。
-- 实际读取范围为完整音轨本地转写、全文通读，逐字听校待进行。
-- 定位为设计附录所列官方页面。
-- 使用限制为仅按已读取范围使用。
-- 利益冲突核查为未系统核查。
-- 直接链接本次HTTP状态为412，阅读范围以以上记录为准。
-- [原始来源](https://www.bilibili.com/video/BV1MsnG6TEf3/)
-
-## S02 · 狗头军师，提交6db7354。工作流、回复编排与投入校准
-
-- 类型为原始蒸馏素材与开源实现。用途状态为按核查深度支持相关知识卡。
-- 实际读取范围为已读取核心源码与相关方法文档，按来源许可使用。
-- 定位为设计附录所列官方页面。
-- 使用限制为仅按已读取范围使用。
-- 利益冲突核查为未系统核查。
-- 直接链接本次HTTP状态为200，阅读范围以以上记录为准。
-- [原始来源](https://github.com/shengjidaguai-china/goutoujunshi/tree/6db7354a4002dc7c448a9c87ffdad8132570c9d3)
-
 ## R17 · What do you do when things go right? The intrapersonal and interpersonal benefits of sharing positive events.
 
 - 类型为多研究论文。用途状态为按核查深度支持相关知识卡。
@@ -443,3 +423,29 @@
 - 利益冲突核查为见来源性质与局限。
 - 直接链接本次HTTP状态为200，阅读范围以以上记录为准。
 - [原始来源](https://www.who.int/publications/i/item/9789240039803/)
+
+## 扩展关系与媒介资料
+
+- X01 · [伴侣少数压力研究](https://doi.org/10.1177/0022146517736754)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X02 · [UNDP 中国调查](https://www.undp.org/asia-pacific/publications/being-lgbti-china-national-survey-social-attitudes-towards-sexual-orientation-gender-identity-and-gender-expression)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X03 · [非单偶满意度元分析](https://doi.org/10.1080/00224499.2025.2462988)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X04 · [Situationship 质性研究](https://www.mdpi.com/2075-4698/16/2/42)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X05 · [关系特定的依恋研究](https://pubmed.ncbi.nlm.nih.gov/21443364/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X06 · [冲突沟通综述](https://pubmed.ncbi.nlm.nih.gov/28025652/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X07 · [BDSM 人群调查](https://www.sciencedirect.com/science/article/pii/S1743609515304471)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X08 · [WHO 暴力应对手册](https://www.who.int/publications/i/item/WHO-RHR-14.26)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X09 · [强制控制指南](https://www.gov.uk/government/publications/controlling-or-coercive-behaviour-statutory-guidance-framework/controlling-or-coercive-behaviour-statutory-guidance-framework-accessible)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X10 · [原生家庭研究](https://pubmed.ncbi.nlm.nih.gov/18729676/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X11 · [中国家庭情境研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC8155497/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X12 · [伴侣共同应对元分析](https://pubmed.ncbi.nlm.nih.gov/26295276/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X13 · [职场情境实验](https://doi.org/10.1080/10570314.2012.656215)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X14 · [ILO 指南](https://www.ilo.org/publications/major-publications/violence-and-harassment-world-work-guide-convention-no-190-and)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X15 · [AI 陪伴研究](https://doi.org/10.1093/jcr/ucaf040)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X16 · [四周研究](https://arxiv.org/abs/2503.17473)。预印本；随机条件和实际使用量关联分别解释。
+- X17 · [数字身后模拟研究](https://doi.org/10.1007/s13347-024-00744-w)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X18 · [拟社会关系研究](https://doi.org/10.1093/joc/jqaa034)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X19 · [中国偶像平台研究](https://doi.org/10.1177/29768624241299954)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X20 · [中国乙游研究](https://www.cogitatiopress.com/mediaandcommunication/article/view/8662)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X21 · [FTC 网恋诈骗说明](https://consumer.ftc.gov/romance-scams)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X22 · [Pew 在线约会调查](https://www.pewresearch.org/internet/2023/02/02/the-who-where-and-why-of-online-dating-in-the-u-s/)。按样本、研究设计、地区与情境理解，不能直接推断个案。
+- X23 · [不同住关系调查](https://www.bbk.ac.uk/downloads/news/living-apart-together.pdf)。按样本、研究设计、地区与情境理解，不能直接推断个案。

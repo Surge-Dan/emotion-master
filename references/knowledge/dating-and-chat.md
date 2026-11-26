@@ -21,10 +21,10 @@
 
 ## 适用限制
 
-上游方法为实践框架，没有经过临床效果验证。不编造成功概率，不承诺拿捏对方。
+这里的操作步骤属于实践框架，没有经过临床效果验证。不编造成功概率，不承诺拿捏对方。
 
 ## 可回查依据
 
-S02、S01、R01，见[来源目录](../sources/bibliography.md)。
+R01，见[来源目录](../sources/bibliography.md)。
 
 需要记录时使用[咨询工作表](../../resources/consultation-workbook.md)。返回[知识地图](index.md)。

@@ -5,15 +5,15 @@
 ### 面向亲密关系全周期的咨询 Skill
 
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-111827.svg)](SKILL.md)
-[![Knowledge Domains](https://img.shields.io/badge/Knowledge-14_Domains-e85d75.svg)](references/knowledge/index.md)
-[![Reference Sources](https://img.shields.io/badge/References-39_Sources-2f80ed.svg)](references/sources/bibliography.md)
+[![Knowledge Domains](https://img.shields.io/badge/Knowledge-26_Cards-e85d75.svg)](references/knowledge/index.md)
+[![Reference Sources](https://img.shields.io/badge/References-60_Sources-2f80ed.svg)](references/sources/bibliography.md)
 [![Optional Local Memory](https://img.shields.io/badge/Local_Memory-Opt--in-f97316.svg)](#本地档案与持续跟进)
 
 </div>
 
 你的情感大师，教你暧昧追求、聊天分析与回复、长期相处、冲突修复和分手复盘，结合情绪支持、自我觉察、事实梳理及双方需求与投入分析，帮你看清关系、搞懂自己，关键时刻递上话术和行动建议，争取让你登上爱情的巅峰，别半路谈成了爱情的牛马！
 
-优先服务长期关系与婚姻经营，面向成年人的不同性别、性取向与家庭结构。默认你一个人来聊，从眼前最卡的事开始，给出明确首选、依据和代价，最后由你决定。
+优先服务长期关系与婚姻经营，也支持成年人的多方关系、家庭与职场关系，以及 AI 陪伴和虚拟爱恋。默认你一个人来聊，从眼前最卡的事开始，给出明确首选、依据和代价，最后由你决定。
 
 ## 能帮你解决什么
 
@@ -27,6 +27,8 @@
 | **钱、父母、工作、生育谈不拢** | 梳理各自需要、底线、资源和可行选项 | 一次谈话的议程，以及需要双方同意的安排 |
 | **信任破裂、亲密差异、关系变淡** | 区分已知问题与猜测，讨论边界、修复条件和日常连接 | 一次核实谈话、具体请求或共同活动提议 |
 | **要不要继续，已经想分开** | 尚未决定时比较路径，已决定时接上执行准备 | 首选建议、依据、代价和准备清单 |
+| **关系说不清，或者牵涉多个人** | 分开看各方知道什么、确认过什么、是否能自由拒绝 | 一次澄清、一个适合当下的选择或边界 |
+| **AI 伴侣变了，或很喜欢一个虚构角色** | 梳理情感体验、互动来源与对生活的影响 | 一份可以带走的回顾，以及自己想保留的部分 |
 | **失恋后想重新找到自己** | 整理经历、需要和可用支持，照顾现实生活 | 一份复盘，以及今天能做的一步 |
 
 ## 第一次用，直接开聊
@@ -114,13 +116,13 @@
 
 ### 📚 按任务查阅的知识库
 
-14个领域覆盖情绪与自我、需要与回应、冲突与修复、家务与照护、金钱与规划、信任与背叛、关系选择、家庭与转折、亲密与同意、积极连接、暧昧与聊天、分离与恢复、现实约束，以及安全与专业支持。
+26张卡涵盖情绪、沟通、冲突、共同生活、信任、去留、安全与复盘，也能处理多方约定、同性与多元关系、situationship、职场关系、成人亲密约定、AI 陪伴和虚拟爱恋。
 
-每张卡都包含适用问题、操作步骤、具体交付、反馈分支和限制。原视频的七项能力继续保留时间戳与原文定位。[查看知识地图](references/knowledge/index.md)
+每张卡都包含适用问题、操作步骤、具体交付、反馈分支和限制。碰到混合场景时，先选会改变建议的一张主卡，按需查阅其他卡片。[查看知识地图](references/knowledge/index.md)
 
 ## 知识来源与使用方法
 
-当前来源目录共39项，按问题连接到知识卡，记录实际读取范围、定位、适用限制与利益冲突核查情况。
+当前来源目录共60项，按问题连接到知识卡，记录实际读取范围、定位、适用限制与利益冲突核查情况。
 
 | 来源方向 | 代表资料 | 在 Skill 中的用途 |
 | --- | --- | --- |
@@ -129,17 +131,17 @@
 | **共同生活与照护** | Daminger认知劳动研究、共同应对元分析、转为父母的研究、Bowen家庭系统概念 | 看见隐形劳动、外部压力、代际角色与资源约束 |
 | **选择、分离与恢复** | 混合意向伴侣案例、自我关怀与分离恢复研究 | 支持澄清目标、比较路径和照顾分离后的生活 |
 | **专家与优质书籍** | Gottman、Sue Johnson、Christensen等、Rosenberg、Esther Perel、Emily Nagoski的相关资料 | 提供解释视角与延伸阅读，具体使用受实际读取深度约束 |
-| **原始蒸馏与工作设计** | Michael大麦哥完整视频、狗头军师相关方法、Cagan、Torres与渐进披露资料 | 保留原视频能力，融合回复编排、投入校准、逐步引导与行动复盘 |
+| **多元关系与媒介体验** | Gallup、UNDP、关系结构与 AI 陪伴研究 | 理解多方知情与约定、不同媒介的回应，以及研究的适用范围 |
 | **专业规范与法律入口** | WHO、AAMFT、中国民法典及相关司法解释 | 识别需要安全支持、专业帮助或按地区核实的问题 |
 
-建设时已读取14篇官方论文摘要，并深读其中1篇开放论文的关键正文。部分专家著作目前只核对官方简介或目录，保留为延伸阅读。原视频转写已全文通读，逐字听校仍待完成。
+建设时已读取14篇官方论文摘要，并深读其中1篇开放论文的关键正文。部分专家著作目前只核对官方简介或目录，保留为延伸阅读。新增的关系与媒介资料按目录标注实际读取范围。
 
 操作流程由本项目结合来源设计。使用时先看当前是否安全和自愿，再结合用户目标、事实、现实约束、本人价值与证据的适用范围选方法。专业治疗与特定数字项目的研究效果按原有条件解释，Skill 的实际效果通过用户反馈另行验证。
 
 - [来源目录](references/sources/bibliography.md)用于查书目、定位与真实读取深度。
 - [来源数据](references/sources/catalog.json)用于维护、更新和自动检查。
 - [证据与来源规则](references/core/source-policy.md)说明方法冲突与争议资料怎样处理。
-- [方法来源与许可](NOTICE.md)记录原视频、上游项目及改编范围。
+- [方法来源与许可](NOTICE.md)记录内容说明和保留的许可。
 
 ## 本地档案与持续跟进
 
@@ -152,7 +154,7 @@
 | **建议与选择** | 为什么建议这样做，你实际选了哪一步 |
 | **行动与真实反馈** | 是否谈过、双方是否同意、有没有执行、结果怎样 |
 
-进展分别记录为提议、本人选择、双方同意、实际尝试和动作完成。继续咨询时，先核对上次行动与实际变化，再决定下一步。
+进展分别记录为提议、本人选择、双方同意、实际尝试和动作完成。继续咨询时，先核对上次行动与实际变化，再决定下一步。涉及多位参与者时可记录各自的直接陈述与约定，自己认可的发现可以写成一页手记。
 
 你可以要求查看、纠正、暂停、恢复、导出、删除某个案例，或撤销全部记忆。脚本保留每个案例最近50次更新，最多30个案例。持续咨询也可以只使用当前对话。[查看档案操作说明](references/core/memory.md)
 
@@ -165,7 +167,7 @@
 也可以用 Git 获取。
 
 ```shell
-git clone https://github.com/Surge-Dan/emotion-master-skill.git emotion-master
+git clone https://github.com/Surge-Dan/emotion-master.git emotion-master
 ```
 
 安装时保留 `references/`、`resources/`、`scripts/` 等配套目录。加载后，直接说“使用 emotion-master”并描述问题，支持 `$技能名` 的工具也可以使用上面的调用示例。
@@ -197,18 +199,17 @@ git clone https://github.com/Surge-Dan/emotion-master-skill.git emotion-master
 SKILL.md                          # 技能入口、语气、咨询流程与任务路由
 agents/openai.yaml                # 技能展示信息
 references/core/                  # 首次引导、咨询SOP、材料、来源与档案规则
-references/knowledge/             # 14个领域知识卡与知识地图
-references/capabilities/          # 原视频的7项完整能力及出处
+references/knowledge/             # 26张知识卡与知识地图
 references/methods/               # 聊天回复与投入校准方法
-references/sources/               # 39项来源目录与结构化记录
+references/sources/               # 60项来源目录与结构化记录
 resources/consultation-workbook.md # 咨询、协商、选择与复盘工作表
-resources/session-guide.md        # 原视频完整学习流程
+resources/complex-relationship-examples.md # 12个混合关系场景
 resources/examples.md             # 合成案例与示范答复
 resources/validation.md           # 验证范围及待实际验收事项
 scripts/                         # 精简档案工具与知识库校验
 tests/                           # 本地档案行为测试
 NOTICE.md                        # 方法来源与第三方许可说明
-licenses/                        # 上游许可文本
+licenses/                        # 保留的许可文本
 ```
 
 ## 本地开发与验证
@@ -220,13 +221,13 @@ python -X utf8 scripts/validate_knowledge.py
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-当前验证基线包括11项档案脚本测试、5个独立合成咨询场景，以及技能格式、相对链接和来源记录检查。合成场景包含实际 PNG 和文本文件读取，发现的去留流程歧义已修正并复核。
+本版通过16项档案与证据测试。知识校验覆盖26张知识卡、60项来源记录和相对链接。12个混合关系场景可用于后续模型行为评测。
 
-工程测试在 Windows 与 Python 3.9.9 执行。真实用户效果、其他系统的文件锁行为，以及模糊长图、各类办公文件、音视频和跨会话召回的宿主兼容性，仍需实际验证。[查看验证范围](resources/validation.md)
+本版工程测试在 Windows 与 Python 3.9.12 执行。真实用户效果、其他系统的文件锁行为，以及模糊长图、各类办公文件、音视频和跨会话召回的宿主兼容性，仍需实际验证。[查看验证范围](resources/validation.md)
 
 ## 贡献与反馈
 
-欢迎提交 [Issue](https://github.com/Surge-Dan/emotion-master-skill/issues) 或 Pull Request。反馈时尽量提供以下信息。
+欢迎提交 [Issue](https://github.com/Surge-Dan/emotion-master/issues) 或 Pull Request。反馈时尽量提供以下信息。
 
 - 虚构或充分脱敏的最小输入示例。
 - 使用环境、版本，以及遇到问题的具体步骤。
@@ -239,8 +240,8 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 第三方来源与许可
 
-狗头军师相关改编保留上游 MIT 版权与许可。视频、论文、书籍和其他参考资料的版权归各自权利人，具体来源、版本与借鉴范围见 [NOTICE.md](NOTICE.md) 和[许可文本](licenses/goutoujunshi-MIT.txt)。
+论文、书籍和其他参考资料的版权归各自权利人。具体来源见 [NOTICE.md](NOTICE.md) 和[保留的许可文本](licenses/retained-attribution.txt)。
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Surge-Dan/emotion-master-skill&type=Date&theme=light)](https://www.star-history.com/#Surge-Dan/emotion-master-skill&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Surge-Dan/emotion-master&type=Date&theme=light)](https://www.star-history.com/#Surge-Dan/emotion-master&Date)

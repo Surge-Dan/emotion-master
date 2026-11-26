@@ -15,7 +15,8 @@
 ```text
 python scripts/memory.py --root PRIVATE_DIR status
 python scripts/memory.py --root PRIVATE_DIR grant --confirm-consent
-python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01
+python scripts/memory.py --root PRIVATE_DIR list-cases
+python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --summary-only
 python scripts/memory.py --root PRIVATE_DIR save --case-id relation-01 --input INPUT_JSON --expected-revision 0
 python scripts/memory.py --root PRIVATE_DIR show
 python scripts/memory.py --root PRIVATE_DIR pause
@@ -26,11 +27,11 @@ python scripts/memory.py --root PRIVATE_DIR revoke --confirm
 python scripts/memory.py --root PRIVATE_DIR purge --confirm
 ```
 
-`--confirm-consent` 只表达已经取得的用户同意，不能由模型自行赋予。删除命令中的 `--confirm` 同样需要对应用户指令，不额外重复询问已经明确授权的删除。
+`--confirm-consent` 表示外部已经取得用户确认，脚本本身无法验证确认来源。由用户直接调用，或由支持可信用户确认的宿主调用。纯对话宿主提供便携手记。删除命令中的 `--confirm` 同样要求对应的用户指令。
 
 - grant开启记忆。pause保留已有资料，禁止咨询召回和保存。用户仍可主动查看、导出、删除。
 - resume需要重新确认恢复授权。revoke撤销记忆并删除脚本管理的全部案例，保留撤销状态。purge删除状态文件，可处理损坏状态。删除后只留下不含个人信息的锁文件。
-- show用于用户主动查看全部资料，不能用于绕过暂停继续咨询。recall才是咨询召回入口。
+- `list-cases` 在已授权目录内只列案例 ID、关系简述和议题目的，用于请用户辨认。确认案例后用 `recall --summary-only` 取当前记录和版本。完整历史调用和 `show` 用于用户主动查阅。
 - save写入完整当前摘要，必须先召回当前revision，新案例用0。相同内容重试不重复记事件。并发过期更新拒绝写入，读取新版再合并事实。
 - 每个案例保留最近50次更新，最多30个案例。需要保留更早进展时先由用户选择导出。达到案例上限先由用户选择删除对象。
 - 同一行动状态回退须由真实纠错支持，再用 `--correction`。更新事件保留旧摘要用于回查，敏感信息需要删除时删除整个案例并按用户要求重新建最小摘要，明确旧事件也会被删除。
@@ -64,6 +65,34 @@ python scripts/memory.py --root PRIVATE_DIR purge --confirm
 ```
 
 action可省略。agreed必须增加partner_source，说明双方确认的出处。attempted与completed必须有feedback，记录真实执行与结果，source指向实际反馈。结构校验只能检查这些字段存在，代理仍须核对证据是否真的支持它们。没有真实结果时保留selected或agreed。复杂案例多项行动可分别放在不同议题案例中，保持每份摘要只跟踪当前关键行动。
+
+## 可选的多方关系与手记
+
+旧档案保持可读。需要保存结构化信息时，在案例内添加 `context`，只填写必要数组。以下为合成示例。
+
+```json
+{
+  "participants": [
+    {"id": "me", "alias": "我", "kind": "person"},
+    {"id": "a", "alias": "A", "kind": "person"}
+  ],
+  "events": [
+    {"id": "e1", "author": "me", "kind": "direct_statement", "text": "我愿意周三见面", "source": "本人陈述"},
+    {"id": "e2", "author": "a", "kind": "direct_statement", "text": "周三可以", "source": "已核对说话人的消息"}
+  ],
+  "agreements": [
+    {"id": "g1", "participants": ["me", "a"], "scope": "周三见面", "status": "confirmed", "evidence": ["e1", "e2"]}
+  ],
+  "insights": [
+    {"id": "i1", "text": "我更在意时间说清楚", "scope": "约见", "status": "confirmed", "evidence": ["e1"], "exceptions": [], "confirmation": "用户确认这句话"}
+  ]
+}
+```
+
+- `kind` 可为 `person`、`ai`、`fictional`、`unverified`。事件可为当事人直接陈述 `direct_statement`、本人转述 `user_report`、平台内容 `platform_content` 或生成文本 `generated`。脚本检查记录和引用的结构，来源真实性需按材料规则核对。
+- 约定区分 `proposed`、`reported`、`confirmed` 和 `withdrawn`。`confirmed` 需要每位参与者的直接陈述。用户转述和生成文本可以成为体验材料，无法作为每位参与者的直接确认。真实撤回按当事人陈述处理。
+- 发现区分 `candidate` 与 `confirmed`。必须引用当前案例的事实，按需记录例外，确认时附用户认可的依据。删掉或改变来源时更新相关发现，无法核实时先移出当前手记。
+- 当前实现仍用 JSON 快照保留修订历史。若用户要清除旧历史中的敏感内容，按其授权删除案例，必要时以新的精简内容重建。
 
 ## 宿主差异
 

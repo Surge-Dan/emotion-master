@@ -18,7 +18,9 @@ def main():
                     'locator', 'limitations', 'checked_at', 'conflict_of_interest'):
             if not record.get(key):
                 errors.append(record['id'] + ' missing ' + key)
-    documents = list(root.rglob('*.md'))
+    documents = list(root.glob('*.md'))
+    for directory in ('references', 'resources'):
+        documents.extend((root / directory).rglob('*.md'))
     for path in documents:
         content = path.read_text(encoding='utf-8')
         for link in re.findall(r'\[[^\]]*\]\(([^)]+)\)', content):
@@ -28,7 +30,7 @@ def main():
             if not target.exists():
                 errors.append(str(path.relative_to(root)) + ' broken link ' + link)
         if path.parent.name == 'knowledge':
-            for sid in re.findall(r'\b(?:[PRBFCNSE]\d\d)\b', content):
+            for sid in re.findall(r'\b(?:[PRBFCNSEX]\d\d)\b', content):
                 if sid not in sources:
                     errors.append(str(path.relative_to(root)) + ' unknown source ' + sid)
     index = (root / 'references/knowledge/index.md').read_text(encoding='utf-8')
