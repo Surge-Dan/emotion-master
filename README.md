@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❤️情感大师·Emotion Master
+# ❤️ 情感大师 · Emotion Master
 
 ### 面向亲密关系全周期的咨询Skill
 
