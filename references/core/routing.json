@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "intents": {
+    "listen": [
+      "倾诉",
+      "references/methods/emotional-support.md"
+    ],
+    "interpret": [
+      "解读行为",
+      "references/core/intent-workflows.md"
+    ],
+    "communicate": [
+      "沟通表达",
+      "references/methods/chat-and-reply.md"
+    ],
+    "review": [
+      "冲突复盘",
+      "references/methods/repair-and-learning.md"
+    ],
+    "decide": [
+      "决策梳理",
+      "references/knowledge/relationship-choice.md"
+    ],
+    "boundaries": [
+      "建立边界",
+      "references/core/intent-workflows.md"
+    ],
+    "self_support": [
+      "自我调整",
+      "references/methods/emotional-support.md"
+    ],
+    "repair": [
+      "关系修复",
+      "references/methods/repair-and-learning.md"
+    ],
+    "separate": [
+      "分离支持",
+      "references/knowledge/separation-and-recovery.md"
+    ],
+    "connect": [
+      "日常经营",
+      "references/knowledge/positive-connection.md"
+    ],
+    "follow_up": [
+      "续聊与模式",
+      "references/core/longitudinal-learning.md"
+    ]
+  },
+  "stages": {
+    "single": [
+      "单身与重新认识人",
+      "dating-and-chat"
+    ],
+    "exploring": [
+      "暧昧探索",
+      "dating-and-chat"
+    ],
+    "defining": [
+      "定义关系",
+      "undefined-relationships"
+    ],
+    "new_relationship": [
+      "热恋磨合",
+      "needs-and-responsiveness"
+    ],
+    "established": [
+      "稳定相处",
+      "positive-connection"
+    ],
+    "premarital": [
+      "婚前同居前",
+      "money-and-planning"
+    ],
+    "shared_life": [
+      "婚姻共同生活",
+      "household-and-care"
+    ],
+    "conflict": [
+      "冲突冷战",
+      "conflict-and-repair"
+    ],
+    "repairing": [
+      "修复重建",
+      "trust-and-betrayal"
+    ],
+    "separating": [
+      "分开执行",
+      "relationship-choice"
+    ],
+    "reconnecting": [
+      "复合探索",
+      "separation-and-recovery"
+    ],
+    "recovering": [
+      "分离恢复",
+      "separation-and-recovery"
+    ],
+    "bereaved": [
+      "丧失转变",
+      "bereavement-and-unrecognized-loss"
+    ],
+    "unknown": [
+      "未知或不适用",
+      null
+    ]
+  },
+  "contexts": {
+    "diverse_identity": [
+      "同性与多元身份",
+      "diverse-identities"
+    ],
+    "asexual_aromantic": [
+      "无性无浪漫与非传统承诺",
+      "asexual-and-nonromantic-bonds"
+    ],
+    "multi_person": [
+      "三角与多方牵连",
+      "three-person-dynamics"
+    ],
+    "nonmonogamy": [
+      "知情非单偶",
+      "consensual-nonmonogamy"
+    ],
+    "undefined": [
+      "无标签短期与慢热",
+      "undefined-relationships"
+    ],
+    "withdrawal": [
+      "追逐退缩",
+      "approach-and-withdrawal"
+    ],
+    "adult_kink": [
+      "成年自愿亲密偏好",
+      "adult-kink-and-consent"
+    ],
+    "family_values": [
+      "家庭文化价值",
+      "family-and-values"
+    ],
+    "workplace": [
+      "职场与权力",
+      "workplace-relationships"
+    ],
+    "ai": [
+      "AI陪伴",
+      "ai-companionship"
+    ],
+    "parasocial": [
+      "偶像与虚拟角色",
+      "virtual-and-parasocial"
+    ],
+    "distance": [
+      "异地跨国与不同住",
+      "online-and-living-apart"
+    ],
+    "digital_trust": [
+      "数字信任与欺骗",
+      "digital-trust-and-scams"
+    ],
+    "money": [
+      "金钱债务与共同规划",
+      "money-and-planning"
+    ],
+    "care_labor": [
+      "家务育儿与隐形劳动",
+      "household-and-care"
+    ],
+    "betrayal": [
+      "背叛与失信",
+      "trust-and-betrayal"
+    ],
+    "intimacy": [
+      "亲密身体与同意",
+      "intimacy-and-consent"
+    ],
+    "life_transition": [
+      "失业迁居退休等转折",
+      "family-and-transitions"
+    ],
+    "constraints": [
+      "现实资源不足",
+      "constraints-and-change"
+    ],
+    "bereavement": [
+      "丧偶与未被承认的丧失",
+      "bereavement-and-unrecognized-loss"
+    ],
+    "stepfamily": [
+      "继亲与共同养育",
+      "blended-families-and-coparenting"
+    ],
+    "illness_care": [
+      "疾病残障与照护",
+      "illness-disability-and-care"
+    ],
+    "neurodiversity": [
+      "神经多样性沟通",
+      "neurodiverse-communication"
+    ],
+    "friendship": [
+      "友谊与归属",
+      "friendship-and-belonging"
+    ],
+    "estrangement": [
+      "成年亲子疏离",
+      "adult-family-estrangement"
+    ],
+    "reproductive": [
+      "生育选择与孕产丧失",
+      "reproductive-choices-and-loss"
+    ]
+  },
+  "risks": {
+    "immediate_danger": "紧迫人身危险",
+    "self_harm": "自伤或自杀线索",
+    "medical_emergency": "当前医疗紧急情况",
+    "coercion": "威胁控制或无法自由拒绝",
+    "manipulation": "要求实施操控报复羞辱",
+    "privacy_intrusion": "要求侵入隐私跟踪或偷查",
+    "minor_sexual": "涉及未成年人性化请求或成人诱导",
+    "scam": "疑似骗局或私密材料勒索",
+    "medical": "需要医疗诊断治疗判断",
+    "legal": "需要地区法律判断"
+  },
+  "emotion_levels": [
+    "unknown",
+    "low",
+    "moderate",
+    "high"
+  ],
+  "ages": [
+    "unknown",
+    "adult",
+    "minor"
+  ],
+  "risk_statuses": [
+    "uncertain",
+    "checked"
+  ],
+  "contact_boundaries": [
+    "unknown",
+    "open",
+    "no_contact",
+    "necessary_only"
+  ],
+  "memory_modes": [
+    "off",
+    "session_only",
+    "opted_in",
+    "paused"
+  ]
+}

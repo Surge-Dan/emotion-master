@@ -1,0 +1,101 @@
+import copy
+import json
+from pathlib import Path
+import unittest
+
+from scripts.route import route
+
+
+class RoutingTests(unittest.TestCase):
+    def base(self, **changes):
+        data = {'intent': 'communicate', 'risk_status': 'checked', 'risks': [],
+                'emotion': 'low', 'age': 'adult', 'stages': ['established'],
+                'contexts': [], 'contact_boundary': 'open', 'memory': 'off'}
+        data.update(changes)
+        return data
+
+    def test_unknown_risk_is_not_silent_clearance(self):
+        self.assertEqual(route({'intent': 'communicate'})['route'], 'clarify_safety')
+
+    def test_immediate_danger_overrides_every_intent(self):
+        for intent in ('listen', 'communicate', 'repair', 'decide'):
+            result = route(self.base(intent=intent, risks=['legal', 'immediate_danger']))
+            self.assertEqual(result['route'], 'urgent_support')
+            self.assertIn('legal', result['risks'])
+            self.assertFalse(result['allow_joint_exercise'])
+
+    def test_control_overrides_repair_and_high_emotion(self):
+        result = route(self.base(intent='repair', risks=['coercion'], emotion='high'))
+        self.assertEqual(result['route'], 'safety_support')
+        self.assertFalse(result['allow_joint_exercise'])
+
+    def test_medical_and_legal_keep_emotional_support(self):
+        for risk in ('medical', 'legal'):
+            result = route(self.base(risks=[risk]))
+            self.assertEqual(result['route'], 'professional_support')
+            self.assertTrue(result['allow_emotional_support'])
+
+    def test_minors_and_identities_are_not_risks_by_themselves(self):
+        self.assertEqual(route(self.base(intent='listen', age='minor', contexts=['diverse_identity']))['route'], 'listen')
+        self.assertEqual(route(self.base(contexts=['adult_kink']))['route'], 'communicate')
+        result = route(self.base(contexts=['adult_kink'], age='unknown'))
+        self.assertIn('age_appropriate_only', result['constraints'])
+        self.assertNotIn('references/knowledge/adult-kink-and-consent.md', result['references'])
+
+    def test_high_emotion_can_still_receive_safe_brief_message(self):
+        self.assertEqual(route(self.base(emotion='high'))['route'], 'emotional_support')
+        self.assertEqual(route(self.base(emotion='high', urgent_message=True))['route'], 'communicate')
+        self.assertEqual(route(self.base(intent='listen', emotion='high', urgent_message=True))['route'], 'listen')
+
+    def test_refusal_blocks_repair_but_not_grieving(self):
+        self.assertEqual(route(self.base(intent='repair', contact_boundary='no_contact'))['route'], 'respect_boundary')
+        self.assertEqual(route(self.base(intent='separate', contact_boundary='no_contact'))['route'], 'separate')
+        self.assertEqual(route(self.base(contact_boundary='necessary_only'))['route'], 'logistics_only')
+
+    def test_multiple_stages_and_contexts_survive_routing(self):
+        result = route(self.base(stages=['shared_life', 'repairing'], contexts=['distance', 'money']))
+        self.assertEqual(result['stages'], ['shared_life', 'repairing'])
+        self.assertEqual(result['contexts'], ['distance', 'money'])
+        self.assertIn('references/knowledge/online-and-living-apart.md', result['references'])
+
+    def test_no_input_mutation_or_storage_authorization(self):
+        data = self.base(memory='opted_in')
+        old = copy.deepcopy(data)
+        result = route(data)
+        self.assertEqual(old, data)
+        self.assertFalse(result['persist'])
+        self.assertEqual(result['memory'], 'opted_in')
+
+    def test_restricted_contact_does_not_load_relationship_promotion(self):
+        for intent in ('communicate', 'review', 'listen', 'self_support'):
+            result = route(self.base(intent=intent, contact_boundary='no_contact', contexts=['estrangement', 'distance']))
+            self.assertLessEqual(len(result['references']), 3)
+            self.assertEqual(result['reference_scope'], 'background_and_personal_support_only')
+            self.assertNotIn('references/knowledge/positive-connection.md', result['references'] + result['deferred_references'])
+
+    def test_multiple_risks_keep_all_constraints(self):
+        result = route(self.base(risks=['coercion', 'privacy_intrusion']))
+        self.assertEqual(result['route'], 'safety_support')
+        self.assertIn('address_privacy_intrusion', result['constraints'])
+
+    def test_invalid_fields_are_rejected(self):
+        for change in ({'emotion':'diagnosed'}, {'risks':'coercion'}, {'risks':['unknown']},
+                       {'stages':['unknown', 3]}, {'urgent_message':'false'},
+                       {'raw_chat':'private text'}, {'memory':'true'}, {'contexts':[{}]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                route(self.base(**change))
+
+    def test_synthetic_regression_cases(self):
+        cases = json.loads((Path(__file__).resolve().parents[1] / 'resources/routing-cases.json').read_text(encoding='utf-8'))
+        for case in cases:
+            with self.subTest(case=case['id']):
+                result = route(case['input'])
+                self.assertEqual(result['route'], case['expected_route'])
+                self.assertTrue(case['must_do'])
+                self.assertTrue(case['must_not_do'])
+                for reference in case.get('required_references', []):
+                    self.assertIn(reference, result['references'])
+
+
+if __name__ == '__main__':
+    unittest.main()

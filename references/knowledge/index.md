@@ -2,6 +2,8 @@
 
 先读当前最相关的一至两张卡。卡内操作步骤为情感大师结合来源的原创工作设计，具体研究与阅读深度可从ID回查。
 
+先按[风险分流](../core/triage.md)、[本轮诉求](../core/intent-workflows.md)和[阶段与情境](../core/stages-and-contexts.md)选路径。要倾诉读[情绪支持](../methods/emotional-support.md)；要复盘或修复读[方法流程](../methods/repair-and-learning.md)。知识卡回答具体条件怎样改变方法，不替代用户本轮的需要。
+
 | 问题 | 知识卡 | 来源ID |
 |---|---|---|
 | 自责、上头、怕被抛弃、独处和自我价值 | [情绪、自我与依恋](emotions-and-self.md) | R11、R15 |
@@ -40,6 +42,20 @@
 
 [混合场景示例](../../resources/complex-relationship-examples.md)。
 
-## 来源治理
+## 更多人生经历与情感关系
+
+| 问题 | 知识卡 | 来源ID |
+| --- | --- | --- |
+| 丧偶、失去未公开伴侣、不被承认的哀伤 | [哀伤与关系转变](bereavement-and-unrecognized-loss.md) | L01 |
+| 再婚、继亲、孩子接送、前任与共同养育 | [多家庭与共同养育](blended-families-and-coparenting.md) | L03、L11 |
+| 疾病、残障、照护疲惫与身体自主 | [照护与伴侣身份](illness-disability-and-care.md) | L04 |
+| 感官过载、暗示误解、沟通和执行适配 | [神经多样性沟通](neurodiverse-communication.md) | L02、L10 |
+| 友情疏远、绝交、社群排斥、倾听负担 | [友谊与归属](friendship-and-belonging.md) | L07 |
+| 成年亲子、手足疏离、低联系与和解邀请 | [家人之间的距离](adult-family-estrangement.md) | L05、L06 |
+| 丁克、不孕、意外怀孕、孕产失去、催生 | [生育意愿与丧失](reproductive-choices-and-loss.md) | L08、L09、L12 |
+| 无性、无浪漫、酷儿柏拉图与非传统承诺 | [吸引与关系安排](asexual-and-nonromantic-bonds.md) | D02、D03 |
+| 网恋身份、急迫转账、投资、影像威胁 | [数字信任与欺骗](digital-trust-and-scams.md) | D01 |
+
+## 来源维护
 
 [来源规则](../core/source-policy.md)说明证据分层、方法冲突与更新要求。

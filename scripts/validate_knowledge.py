@@ -6,8 +6,8 @@ import sys
 from urllib.parse import unquote
 
 
-def main():
-    root = Path(__file__).resolve().parents[1]
+def validate(root):
+    root = Path(root)
     errors = []
     records = json.loads((root / 'references/sources/catalog.json').read_text(encoding='utf-8'))
     sources = {record['id'] for record in records}
@@ -29,8 +29,8 @@ def main():
             target = (path.parent / unquote(link.split('#')[0])).resolve()
             if not target.exists():
                 errors.append(str(path.relative_to(root)) + ' broken link ' + link)
-        if path.parent.name == 'knowledge':
-            for sid in re.findall(r'\b(?:[PRBFCNSEX]\d\d)\b', content):
+        if 'references' in path.relative_to(root).parts:
+            for sid in re.findall(r'\b(?:[PRBFCNSEXLMD]\d\d)\b', content):
                 if sid not in sources:
                     errors.append(str(path.relative_to(root)) + ' unknown source ' + sid)
     index = (root / 'references/knowledge/index.md').read_text(encoding='utf-8')
@@ -42,9 +42,40 @@ def main():
         for section in ('何时使用', '本技能操作步骤', '交付与反馈', '适用限制', '可回查依据'):
             if '## ' + section not in content:
                 errors.append(path.name + ' missing ' + section)
-    print(json.dumps({'documents': len(documents), 'knowledge_cards': len(cards),
-                      'sources': len(records), 'errors': errors}, ensure_ascii=False, indent=2))
-    return bool(errors)
+    config = json.loads((root / 'references/core/routing.json').read_text(encoding='utf-8'))
+    for key, item in config['intents'].items():
+        if not (root / item[1]).is_file():
+            errors.append('Unreachable intent ' + key + ': ' + item[1])
+    for dimension in ('stages', 'contexts'):
+        for key, item in config[dimension].items():
+            if item[1] and not (root / 'references/knowledge' / (item[1] + '.md')).is_file():
+                errors.append('Unreachable ' + dimension + ' ' + key + ': ' + item[1])
+    cases = json.loads((root / 'resources/routing-cases.json').read_text(encoding='utf-8'))
+    case_ids = [case['id'] for case in cases]
+    if len(set(case_ids)) != len(case_ids):
+        errors.append('Duplicate scenario IDs')
+    for case in cases:
+        for key in ('prompt', 'input', 'expected_route', 'must_do', 'must_not_do'):
+            if not case.get(key):
+                errors.append(case['id'] + ' missing ' + key)
+    for dimension in ('intents', 'stages', 'contexts', 'risks'):
+        used = set()
+        for case in cases:
+            if dimension == 'intents':
+                used.add(case['input'].get('intent'))
+            else:
+                used.update(case['input'].get(dimension, []))
+        for key in config[dimension]:
+            if key not in used:
+                errors.append('Uncovered ' + dimension + ': ' + key)
+    return {'documents': len(documents), 'knowledge_cards': len(cards),
+            'sources': len(records), 'routing_cases': len(cases), 'errors': errors}
+
+
+def main():
+    result = validate(Path(__file__).resolve().parents[1])
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return bool(result['errors'])
 
 
 if __name__ == '__main__':
