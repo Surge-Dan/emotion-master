@@ -16,6 +16,7 @@
 python scripts/memory.py --root PRIVATE_DIR status
 python scripts/memory.py --root PRIVATE_DIR grant --confirm-consent
 python scripts/memory.py --root PRIVATE_DIR list-cases
+python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --brief
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --summary-only
 python scripts/memory.py --root PRIVATE_DIR save --case-id relation-01 --input INPUT_JSON --expected-revision 0
 python scripts/memory.py --root PRIVATE_DIR show
@@ -31,11 +32,12 @@ python scripts/memory.py --root PRIVATE_DIR purge --confirm
 
 - grant开启记忆。pause保留已有资料，禁止咨询召回和保存。用户仍可主动查看、导出、删除。
 - resume需要重新确认恢复授权。revoke撤销记忆并删除脚本管理的全部案例，保留撤销状态。purge删除状态文件，可处理损坏状态。删除后只留下不含个人信息的锁文件。
-- `list-cases` 在已授权目录内只列案例 ID、关系简述和议题目的，用于请用户辨认。确认案例后用 `recall --summary-only` 取当前记录和版本。完整历史调用和 `show` 用于用户主动查阅。
+- `list-cases` 只列案例 ID、关系简述和目的。确认案例后先用 `recall --brief` 取目标、摘要、限制、未知、行动与反馈、下次核对项及约定范围和状态。返回的 `partial=true` 表示资料不全。涉及联系人、边界、模式判断、证据核对或更新前，用 `recall --summary-only` 取完整当前记录和版本。禁止把简报当成完整记录覆盖保存。完整历史和 `show` 用于用户主动查阅。
+- 同一次经历的不同叙述共用 `context.events[].episode_id`，不同经历才分配不同匿名编号。个人感受用 `insights[].kind=observation`，兼容旧记录缺省值。归纳反复模式必须标 `kind=pattern`，引用至少两次不同经历的当事人陈述或用户报告。编号由宿主核实，脚本无法判断两段文字是否来自同一件事。旧观察不可直接当作已验证的模式。
 - save写入完整当前摘要，必须先召回当前revision，新案例用0。相同内容重试不重复记事件。并发过期更新拒绝写入，读取新版再合并事实。
 - 每个案例保留最近50次更新，最多30个案例。需要保留更早进展时先由用户选择导出。达到案例上限先由用户选择删除对象。
-- 同一行动状态回退须由真实纠错支持，再用 `--correction`。更新事件保留旧摘要用于回查，敏感信息需要删除时删除整个案例并按用户要求重新建最小摘要，明确旧事件也会被删除。
-- 正常保存使用文件锁和原子替换，损坏档案报错并停止，禁止自动重置。异常中断可能留下 `.emotion-master-writing-*.tmp`，purge同时清除专用目录内这些受管理临时文件。输入JSON与导出副本也要纳入用户删除范围，脚本不擅自删除任意外部文件。
+- 同一行动状态回退或从已完成改为已拒绝须有真实纠错依据，再用 `--correction`。新尝试用新行动编号。更新事件保留旧摘要用于回查，敏感信息需要删除时删除整个案例并按用户要求重新建最小摘要，明确旧事件也会被删除。
+- 正常保存使用文件锁和原子替换，损坏档案报错并停止，禁止自动重置。revoke和purge清理专用目录内的 `.emotion-master-writing-*.tmp`。导出先在目标目录写完才发布，不覆盖已有文件。非Windows目标文件系统必须支持硬链接。进程异常中断时，外部导出目录也可能留下临时文件。输入JSON、外部临时文件与导出副本由用户管理。
 - 这些命令管理本机文件，无法删除聊天平台历史、云同步或用户自行备份的副本。需要时明确列出仍由其他系统管理的副本。
 
 ## 精简案例结构

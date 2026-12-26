@@ -148,6 +148,34 @@ class MemoryTests(unittest.TestCase):
         self.assertFalse(interrupted.exists())
         self.assertEqual(self.cli('status')['consent'], 'not_granted')
 
+    def test_brief_revoke_and_completed_action(self):
+        self.grant()
+        self.case['constraints'] = 'logistics only'
+        self.case['action'].update(status='completed', feedback='done')
+        self.save()
+        result = self.cli('recall', '--case-id', 'r1', '--brief')
+        self.assertTrue(result['partial'])
+        self.assertEqual(result['brief']['constraints'], 'logistics only')
+        self.assertNotIn('source', result['brief'])
+        self.case['action']['status'] = 'declined'
+        self.save(1, success=False)
+        self.save(1, correction=True)
+        interrupted = self.root / '.emotion-master-writing-aborted.tmp'
+        interrupted.write_text('test')
+        self.cli('revoke', '--confirm')
+        self.assertFalse(interrupted.exists())
+        self.cli('recall', '--case-id', 'r1', '--brief', success=False)
+
+    def test_failed_export_does_not_publish(self):
+        from scripts import memory
+        dest = self.base / 'export.json'
+        state = dict(version=1, consent='active', cases={})
+        with mock.patch.object(memory.os, 'fsync', side_effect=OSError('interrupted')):
+            with self.assertRaises(OSError):
+                memory.atomic_write(dest, state, export=True)
+        self.assertFalse(dest.exists())
+        self.assertFalse(list(self.base.glob('*.tmp')))
+
     def test_export_and_delete(self):
         self.grant()
         self.save()

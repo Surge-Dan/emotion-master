@@ -30,6 +30,21 @@ class RelationshipContextTests(unittest.TestCase):
         legacy.pop('context')
         validate_case(legacy)
 
+    def test_pattern_requires_distinct_real_episodes(self):
+        ctx = self.case['context']
+        ctx['agreements'] = []
+        observation = ctx['insights'][0]
+        observation.update(kind='pattern', evidence=['e1', 'e2'])
+        first, second = ctx['events']
+        first['episode_id'] = second['episode_id'] = 'meeting'
+        with self.assertRaises(ValueError):
+            validate_case(self.case)
+        second['episode_id'] = 'later'
+        validate_case(self.case)
+        second['kind'] = 'generated'
+        with self.assertRaises(ValueError):
+            validate_case(self.case)
+
     def test_generated_text_cannot_confirm_an_agreement(self):
         event = self.case['context']['events'][1]
         event.update(author='bot', kind='generated')

@@ -43,7 +43,8 @@ class RoutingTests(unittest.TestCase):
         self.assertNotIn('references/knowledge/adult-kink-and-consent.md', result['references'])
 
     def test_high_emotion_can_still_receive_safe_brief_message(self):
-        self.assertEqual(route(self.base(emotion='high'))['route'], 'emotional_support')
+        self.assertEqual(route(self.base(emotion='high'))['route'], 'communicate')
+        self.assertEqual(route(self.base(emotion='high', support_first=True))['route'], 'emotional_support')
         self.assertEqual(route(self.base(emotion='high', urgent_message=True))['route'], 'communicate')
         self.assertEqual(route(self.base(intent='listen', emotion='high', urgent_message=True))['route'], 'listen')
 
@@ -85,10 +86,31 @@ class RoutingTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 route(self.base(**change))
 
+    def test_high_emotion_preserves_explicit_tasks(self):
+        from scripts.route import CONFIG
+        for intent in CONFIG['intents']:
+            result = route(self.base(intent=intent, emotion='high'))
+            self.assertEqual(result['route'], intent)
+            self.assertIn('short_low_burden_response', result['constraints'])
+        self.assertEqual(route(self.base(support_first=True, risks=['coercion']))['route'], 'safety_support')
+
+    def test_key_contexts_and_order(self):
+        from itertools import permutations
+        contexts = ['money', 'constraints', 'life_transition']
+        references = [route(self.base(contexts=list(p)))['references'] for p in permutations(contexts)]
+        self.assertEqual(len(set(map(tuple, references))), 1)
+        self.assertIn('references/knowledge/constraints-and-change.md', references[0])
+        focused = route(self.base(contexts=contexts, key_contexts=['life_transition']))
+        self.assertIn('references/knowledge/family-and-transitions.md', focused['references'])
+        for invalid in (['distance'], ['money', 'money'], contexts):
+            with self.assertRaises(ValueError):
+                route(self.base(contexts=contexts, key_contexts=invalid))
+
     def test_synthetic_regression_cases(self):
         cases = json.loads((Path(__file__).resolve().parents[1] / 'resources/routing-cases.json').read_text(encoding='utf-8'))
         for case in cases:
             with self.subTest(case=case['id']):
+                self.assertTrue(case['prompt'].strip())
                 result = route(case['input'])
                 self.assertEqual(result['route'], case['expected_route'])
                 self.assertTrue(case['must_do'])

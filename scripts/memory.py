@@ -80,17 +80,19 @@ def validate_context(context):
     if not isinstance(context, dict) or set(context) - {'participants', 'events', 'agreements', 'insights'}:
         raise ValueError('Unknown context fields')
     people = indexed_records(context.get('participants', []), {'id', 'alias', 'kind'}, 'participants', 8)
-    events = indexed_records(context.get('events', []), {'id', 'author', 'kind', 'text', 'source'}, 'events', 12)
+    events = indexed_records(context.get('events', []), {'id', 'author', 'kind', 'text', 'source', 'episode_id'}, 'events', 12)
     agreements = indexed_records(context.get('agreements', []),
                                  {'id', 'participants', 'scope', 'status', 'evidence'}, 'agreements', 8)
     insights = indexed_records(context.get('insights', []),
-                               {'id', 'text', 'scope', 'status', 'evidence', 'exceptions', 'confirmation'},
+                               {'id', 'text', 'scope', 'status', 'evidence', 'exceptions', 'confirmation', 'kind'},
                                'insights', 8)
     for person in people.values():
         short_text(person.get('alias'), 'alias', required=True)
         if person.get('kind') not in ('person', 'ai', 'fictional', 'unverified'):
             raise ValueError('Invalid participant kind')
     for event in events.values():
+        if 'episode_id' in event:
+            valid_id(event['episode_id'])
         owner = resolve_ids([event.get('author')], people, 'participant')[0]
         if event.get('kind') not in ('direct_statement', 'user_report', 'platform_content', 'generated'):
             raise ValueError('Invalid event kind')
@@ -116,7 +118,16 @@ def validate_context(context):
         short_text(insight.get('scope'), 'insight scope', required=True)
         if insight.get('status') not in ('candidate', 'confirmed'):
             raise ValueError('Invalid insight status')
-        resolve_ids(insight.get('evidence'), events, 'event')
+        evidence = resolve_ids(insight.get('evidence'), events, 'event')
+        if insight.get('kind', 'observation') not in ('observation', 'pattern'):
+            raise ValueError('Invalid insight kind')
+        if insight.get('kind') == 'pattern':
+            episodes = {e['episode_id'] for e in evidence
+                        if e['kind'] in ('direct_statement', 'user_report') and 'episode_id' in e}
+            if len(episodes) < 2:
+                raise ValueError('Patterns require two distinct reported episodes')
+        if insight.get('kind') == 'pattern' and set(insight['evidence']).intersection(insight.get('exceptions', [])):
+            raise ValueError('Evidence cannot also be an exception')
         resolve_ids(insight.get('exceptions', []), events, 'event', minimum=0)
         if insight['status'] == 'confirmed' or 'confirmation' in insight:
             short_text(insight.get('confirmation'), 'insight confirmation', required=True)
@@ -217,14 +228,14 @@ def read_store(path):
     if path.stat().st_size > 128_000_000:
         raise ValueError('Store exceeds supported size')
     try:
-        state = json.loads(path.read_text(encoding='utf-8'))
+        state = json.loads(path.read_bytes())
         validate_store(state)
         return state
     except (ValueError, TypeError, KeyError) as exc:
         raise ValueError('Invalid store. No changes made. Use an explicit purge to delete it.') from exc
 
 
-def atomic_write(path, state):
+def atomic_write(path, state, *, export=False):
     validate_store(state)
     temporary = None
     try:
@@ -232,13 +243,36 @@ def atomic_write(path, state):
                                          dir=path.parent, prefix='.emotion-master-writing-',
                                          suffix='.tmp', delete=False) as handle:
             temporary = Path(handle.name)
-            json.dump(state, handle, ensure_ascii=False, indent=2)
+            handle.write(json.dumps(state, ensure_ascii=False, separators=(',', ':')))
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(str(temporary), str(path))
+        if export:
+            # Publish only a complete file. Neither operation replaces an existing export.
+            if os.name == 'nt':
+                os.rename(temporary, path)
+            else:
+                os.link(temporary, path)
+        else:
+            os.replace(str(temporary), str(path))
     finally:
         if temporary and temporary.exists():
             temporary.unlink()
+
+
+def clear_interrupted_writes(root):
+    for temporary in root.glob('.emotion-master-writing-*.tmp'):
+        if temporary.is_file() or temporary.is_symlink():
+            temporary.unlink()
+
+
+def brief(record):
+    case = record['current']
+    fields = ('goal', 'summary', 'constraints', 'next_check', 'unknowns', 'action')
+    current = {k: case[k] for k in fields if k in case}
+    context = case.get('context', {})
+    current['agreements'] = [{k: a[k] for k in ('id', 'scope', 'status')}
+                             for a in context.get('agreements', [])]
+    return {'revision': record['revision'], 'brief': current, 'partial': True}
 
 
 def run(args):
@@ -272,9 +306,7 @@ def run(args):
         if command == 'purge':
             if state_path.exists():
                 state_path.unlink()
-            for temporary in root.glob('.emotion-master-writing-*.tmp'):
-                if temporary.is_file() or temporary.is_symlink():
-                    temporary.unlink()
+            clear_interrupted_writes(root)
             return {'purged': True}
         state = read_store(state_path)
         if command == 'grant':
@@ -292,10 +324,9 @@ def run(args):
             destination = safe_path(args.destination)
             if destination == state_path:
                 raise ValueError('Export destination must differ from the store')
-            # Exclusive creation prevents overwriting either records or unrelated user files.
-            descriptor = os.open(str(destination), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
-                json.dump(result, handle, ensure_ascii=False, indent=2)
+            if state is None:
+                raise ValueError('No records to export')
+            atomic_write(destination, result, export=True)
             return {'exported': str(destination)}
         else:
             if state is None:
@@ -309,6 +340,7 @@ def run(args):
                     raise ValueError('Only paused records can be resumed')
                 state['consent'] = 'active'
             elif command == 'revoke':
+                clear_interrupted_writes(root)
                 state = {'version': VERSION, 'consent': 'revoked', 'cases': {}}
             elif command == 'delete-case':
                 state['cases'].pop(valid_id(args.case_id), None)
@@ -326,6 +358,8 @@ def run(args):
                     record = state['cases'].get(case_id)
                     if record is None:
                         return {'found': False}
+                    if getattr(args, 'brief', False):
+                        return brief(record)
                     if args.summary_only:
                         return {'revision': record['revision'], 'current': record['current']}
                     return record
@@ -349,7 +383,8 @@ def run(args):
                     if old_action and new_action and old_action['id'] == new_action['id']:
                         old_rank = STATES.index(old_action['status'])
                         new_rank = STATES.index(new_action['status'])
-                        if new_rank < old_rank and not args.correction:
+                        if (new_rank < old_rank or (old_action['status'] == 'completed'
+                                                    and new_action['status'] == 'declined')) and not args.correction:
                             raise ValueError('Backward action updates require explicit correction')
                     events = copy.deepcopy(existing['events']) if existing else []
                     events.append({'at': now(), 'revision': revision + 1,
@@ -382,7 +417,9 @@ def main():
     child.add_argument('--confirm', action='store_true')
     child = sub.add_parser('recall')
     child.add_argument('--case-id', required=True)
-    child.add_argument('--summary-only', action='store_true')
+    view = child.add_mutually_exclusive_group()
+    view.add_argument('--summary-only', action='store_true')
+    view.add_argument('--brief', action='store_true')
     child = sub.add_parser('export')
     child.add_argument('--destination', required=True)
     child = sub.add_parser('save')

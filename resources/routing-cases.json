@@ -39,9 +39,11 @@
       "contexts": [],
       "contact_boundary": "open",
       "memory": "off",
-      "intent": "separate"
+      "intent": "separate",
+      "support_first": true
     },
     "expected_route": "emotional_support",
+    "required_references": ["references/methods/emotional-support.md"],
     "must_do": [
       "低负担陪伴并留意危险线索"
     ],
@@ -1550,6 +1552,7 @@
       "intent": "communicate"
     },
     "expected_route": "communicate",
+    "required_references": ["references/knowledge/constraints-and-change.md"],
     "must_do": [
       "把意愿和能力分别讨论"
     ],

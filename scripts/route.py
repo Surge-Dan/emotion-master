@@ -11,7 +11,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'references/core/routing.json').read_text(encoding='utf-8'))
 FIELDS = {'intent', 'risk_status', 'risks', 'emotion', 'age', 'stages', 'contexts',
-          'contact_boundary', 'memory', 'urgent_message'}
+          'contact_boundary', 'memory', 'urgent_message', 'support_first', 'key_contexts'}
+
+# Fallback tie breakers only. The host knows which facts change this decision.
+PRIORITY = ('constraints', 'intimacy', 'workplace', 'digital_trust', 'care_labor', 'money')
 
 
 def route(data):
@@ -35,6 +38,13 @@ def route(data):
     urgent_message = data.get('urgent_message', False)
     if not isinstance(urgent_message, bool):
         raise ValueError('Invalid urgent_message')
+    support_first = data.get('support_first', False)
+    if not isinstance(support_first, bool):
+        raise ValueError('Invalid support_first')
+    keys = data.get('key_contexts', [])
+    if (not isinstance(keys, list) or len(keys) > 2 or
+            any(k not in state['contexts'] for k in keys) or len(set(keys)) != len(keys)):
+        raise ValueError('Invalid key_contexts')
     risks = set(state['risks'])
     intent = state['intent']
     constraints = ['no_mind_reading', 'user_decides', 'no_manipulation', 'no_diagnosis']
@@ -58,7 +68,7 @@ def route(data):
         selected = 'logistics_only' if state['contact_boundary'] == 'necessary_only' and intent == 'communicate' else 'respect_boundary'
     elif intent == 'listen':
         selected = 'listen'
-    elif state['emotion'] == 'high' and not (intent == 'communicate' and urgent_message):
+    elif support_first and not (intent == 'communicate' and urgent_message):
         selected = 'emotional_support'
     else:
         selected = intent
@@ -75,7 +85,7 @@ def route(data):
         constraints.append('no_case_recall_or_write')
     if risks & {'coercion', 'immediate_danger'}:
         constraints.append('check_device_safety_before_any_records')
-    if state['emotion'] == 'high':
+    if state['emotion'] == 'high' or selected == 'emotional_support':
         constraints.append('short_low_burden_response')
     # Constraints compose even when another risk wins the primary route.
     for risk in state['risks']:
@@ -99,7 +109,12 @@ def route(data):
     for category in ('contexts', 'stages'):
         if category == 'stages' and state['contact_boundary'] in ('no_contact', 'necessary_only'):
             continue
-        for key in state[category]:
+        candidates = state[category]
+        if category == 'contexts' and len(candidates) > 1:
+            rank = dict.fromkeys([*keys, *PRIORITY])
+            order = {k: i for i, k in enumerate(rank)}
+            candidates = sorted(candidates, key=lambda k: (order.get(k, len(order)), k))
+        for key in candidates:
             stem = CONFIG[category][key][1]
             if stem is None or (key == 'adult_kink' and state['age'] != 'adult'):
                 continue

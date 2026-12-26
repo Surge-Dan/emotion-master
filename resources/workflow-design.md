@@ -61,7 +61,11 @@ flowchart LR
 
 `memory` 仅描述本轮记忆模式 off/session_only/opted_in/paused。路由器永远返回 `persist=false`，不会授权召回或保存；保存仍按档案工具自己的同意、路径和版本规则执行。本轮不记录覆盖已有长期授权。
 
-输出 `route`、优先参考 `references`、可按需读取的 `deferred_references`、`constraints`。一次最多优先列三份不同资源，剩余不是被忘记，而是留到影响建议时再读。安全与专业分支暂停普通知识卡自动加载。`allow_joint_exercise` 仅表示此分支可能适合共同练习，双方仍须实际自愿；不能当作对方同意的证据。
+情绪高时仍按明确任务选路，附加短回复要求。用户只想倾听用 `listen`。已知道议题但暂时接不住分析，如“刚分手，哭得想不清”，设 `support_first=true`，默认关闭。紧急且合适的沟通仍可先给一句，风险和联系限制优先。
+
+可用 `key_contexts` 列出最多两个影响本轮行动的条件，必须来自 `contexts` 且不重复。例如失业后无力赴约取 `["constraints","money"]`。缺省时优先现实限制、同意、职场、数字信任、照护与金钱，其他同级按键名稳定排序。兜底顺序不能替代宿主判断。
+
+输出 `route`、优先参考 `references`、可按需读取的 `deferred_references`、`constraints`。一次最多优先列三份不同资源，其余留到影响建议时再读。安全与专业分支暂停普通知识卡自动加载。`allow_joint_exercise` 仅表示此分支可能适合共同练习，双方仍须实际自愿。
 
 `reference_scope` 规定所有参考材料的使用范围：no_contact 时只取背景与个人支持，不执行其中联系/见面/共同练习步骤；necessary_only 时仅用于必要事务。两种限制下都不自动加载阶段卡，避免无关的经营关系步骤干扰。
 
