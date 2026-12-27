@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from scripts.route import route
+from scripts.route import memory_gate, route
 
 
 class RoutingTests(unittest.TestCase):
@@ -16,6 +16,20 @@ class RoutingTests(unittest.TestCase):
 
     def test_unknown_risk_is_not_silent_clearance(self):
         self.assertEqual(route({'intent': 'communicate'})['route'], 'clarify_safety')
+
+    def test_private_recheck_is_not_recording_authority(self):
+        result = route(self.base(memory='opted_in', risks=['coercion']))
+        self.assertEqual(result['memory_gate'], 'confirm_private')
+        self.assertEqual(memory_gate(result, private_confirmed=True), 'check_consent')
+        self.assertEqual(memory_gate(result, private_confirmed='yes'), 'confirm_private')
+        self.assertFalse(result['persist'])
+        for mode in ('off', 'paused', 'session_only'):
+            blocked = route(self.base(memory=mode, risks=['coercion']))
+            self.assertEqual(memory_gate(blocked, private_confirmed=True), 'skip')
+        danger = route(self.base(memory='opted_in', risks=['immediate_danger']))
+        self.assertEqual(memory_gate(danger, private_confirmed=True), 'skip')
+        with self.assertRaises(ValueError):
+            route(self.base(private_confirmed=True))
 
     def test_immediate_danger_overrides_every_intent(self):
         for intent in ('listen', 'communicate', 'repair', 'decide'):

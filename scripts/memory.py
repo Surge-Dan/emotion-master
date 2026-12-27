@@ -8,7 +8,12 @@ from pathlib import Path
 import re
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+
+if __name__ == '__main__' and not __package__:
+    import journal
+else:
+    from scripts import journal
 
 
 VERSION = 1
@@ -18,7 +23,7 @@ STATES = ['proposed', 'selected', 'agreed', 'attempted', 'completed', 'declined'
 CASE_FIELDS = {
     'relationship', 'goal', 'summary', 'needs', 'partner_position',
     'constraints', 'recommendation', 'tradeoffs', 'unknowns', 'next_check',
-    'source', 'action', 'context',
+    'source', 'action', 'context', 'journal',
 }
 ACTION_FIELDS = {'id', 'text', 'status', 'source', 'partner_source', 'feedback'}
 
@@ -139,8 +144,10 @@ def validate_case(case):
     for field in ('relationship', 'goal', 'summary', 'source'):
         short_text(case.get(field), field, required=True)
     for field, value in case.items():
-        if field not in ('action', 'context'):
+        if field not in ('action', 'context', 'journal'):
             short_text(value, field)
+    if 'journal' in case:
+        journal.validate(case['journal'])
     if 'context' in case:
         validate_context(case['context'])
     if 'action' in case:
@@ -265,10 +272,14 @@ def clear_interrupted_writes(root):
             temporary.unlink()
 
 
-def brief(record):
+def brief(record, as_of=None):
     case = record['current']
     fields = ('goal', 'summary', 'constraints', 'next_check', 'unknowns', 'action')
     current = {k: case[k] for k in fields if k in case}
+    if case.get('journal'):
+        current.pop('summary', None)
+        current.pop('next_check', None)
+        current['review'] = journal.review(case['journal'], as_of or date.today().isoformat())
     context = case.get('context', {})
     current['agreements'] = [{k: a[k] for k in ('id', 'scope', 'status')}
                              for a in context.get('agreements', [])]
@@ -358,8 +369,12 @@ def run(args):
                     record = state['cases'].get(case_id)
                     if record is None:
                         return {'found': False}
+                    if getattr(args, 'notebook', False):
+                        as_of = args.as_of or date.today().isoformat()
+                        return {'revision': record['revision'],
+                                'notebook': journal.notebook(record['current'].get('journal', []), as_of)}
                     if getattr(args, 'brief', False):
-                        return brief(record)
+                        return brief(record, getattr(args, 'as_of', None))
                     if args.summary_only:
                         return {'revision': record['revision'], 'current': record['current']}
                     return record
@@ -420,6 +435,8 @@ def main():
     view = child.add_mutually_exclusive_group()
     view.add_argument('--summary-only', action='store_true')
     view.add_argument('--brief', action='store_true')
+    view.add_argument('--notebook', action='store_true')
+    child.add_argument('--as-of', type=journal.day, help='Local date for review (YYYY-MM-DD)')
     child = sub.add_parser('export')
     child.add_argument('--destination', required=True)
     child = sub.add_parser('save')
@@ -428,6 +445,10 @@ def main():
     child.add_argument('--expected-revision', type=int, required=True)
     child.add_argument('--correction', action='store_true')
     args = parser.parse_args()
+    if getattr(args, 'as_of', None):
+        if not (args.brief or args.notebook):
+            parser.error('--as-of requires --brief or --notebook')
+        args.as_of = args.as_of.isoformat()
     try:
         print(json.dumps(run(args)))
     except (ValueError, OSError, TypeError, KeyError) as exc:

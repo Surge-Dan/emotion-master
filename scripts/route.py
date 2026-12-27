@@ -17,6 +17,16 @@ FIELDS = {'intent', 'risk_status', 'risks', 'emotion', 'age', 'stages', 'context
 PRIORITY = ('constraints', 'intimacy', 'workplace', 'digital_trust', 'care_labor', 'money')
 
 
+def memory_gate(result, *, private_confirmed=False):
+    """Host preflight only. A trusted, per-turn confirmation stays outside model input."""
+    if result['memory'] != 'opted_in' or result['route'] == 'urgent_support':
+        return 'skip'
+    if 'check_device_safety_before_any_records' in result['constraints']:
+        if private_confirmed is not True:
+            return 'confirm_private'
+    return 'check_consent'
+
+
 def route(data):
     if not isinstance(data, dict) or set(data) - FIELDS:
         raise ValueError('Expected routing fields only; raw conversation is not accepted')
@@ -126,7 +136,7 @@ def route(data):
         slots = max(0, 3 - len(references))
         references.extend(deferred[:slots])
         deferred = deferred[slots:]
-    return dict(state, route=selected, references=references, deferred_references=deferred,
+    result = dict(state, route=selected, references=references, deferred_references=deferred,
                 constraints=constraints, allow_emotional_support=True,
                 reference_scope=('background_and_personal_support_only' if state['contact_boundary'] == 'no_contact'
                                  else 'necessary_logistics_only' if state['contact_boundary'] == 'necessary_only'
@@ -134,6 +144,8 @@ def route(data):
                 allow_joint_exercise=(selected in ('review', 'repair', 'connect') and
                                       state['contact_boundary'] == 'open' and not risks),
                 persist=False)
+    result['memory_gate'] = memory_gate(result)
+    return result
 
 
 def main():

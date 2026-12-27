@@ -10,6 +10,27 @@
 
 ## 工具契约
 
+连续跟进的案例可以在原案例上增加 journal。用当地日期运行 `recall --case-id relation-01 --brief --as-of 2026-12-28`，省略日期默认运行机器的本地日期。新增、纠正之前仍用 --summary-only 读取完整当前记录，再按原版号保存。旧记录缺少 journal 时保留原有行为。有 journal 时简报用 review 代替容易过时的 summary 和 next_check，完整记录仍可查。第一次转换前把需要沿用的约定、行动与本人原话逐一核实，不能丢掉旧限制。
+
+### 每轮怎样记
+
+只追加本轮新信息。先检查用户是否允许本轮读写和设备是否安全。按用户原话决定诉求、情境、风险与联系条件，交给路由器。新内容先在会话中预览，核对后才写入。不要把聊天原文整段复制进去。以下是 journal 的一个片段。
+
+当用户提到能被别人看到的设备，先停下读写。不要在那台设备上展示旧记录。换设备后，过往的施压经历仍值得留意，但当前能否私下使用、本人是否愿意恢复记录要分开确认。确认后只补本人同意留下的变化，例如“本月改由其他人排班”。中间没记录的事保持未知。收到“这次单独聊”时，先跳过召回，再处理这条来信。
+
+```json
+[
+  {"id":"e1","recorded":"2026-12-28","kind":"plan","text":"下周三停课"},
+  {"id":"e2","recorded":"2027-01-08","kind":"action","episode":"dinner1","topic":"临时改期","text":"饭前先问对方几点到","outcome":"等不到确认就先吃，晚上没有再争"},
+  {"id":"e3","recorded":"2027-01-08","kind":"reflection","text":"希望时间说得准","quote":"我想要的是有个准信"}
+]
+```
+
+- id 为本案例内唯一匿名编号，recorded 是用户报告日。text 写一个有来源的事实或感受。kind 取 event（实际发生）、plan（约定或打算）、action（确实做过）、boundary（当前限制）、guess（待核实）、reflection（本人认可）、withdrawn（撤回）。不保存无用猜测。reflection 必须有用户本人说过的 quote。action 的 outcome 只填已观察到的结果。
+- 有明确截止日可写 until，格式 YYYY-MM-DD，当天仍有效。按记录日解析单一的明天、后天、下周几和下个月等常见说法。下个月仅用月底作过期检查。多义、重复性安排或时间范围先向用户核实。既有边界不会因时间自动解除。
+- 同一经历复述沿用 episode，独立经历各有编号。topic 复用同一具体行为的短语，不能只写关系类型。相反经历用同一 topic 和 exception=true。只有 event 和 action 可贡献重复证据。编号和主题由宿主结合原话核对。更正用 replaces 指向被替换的旧 id 并补齐新内容。撤回用 withdrawn 和 replaces；未撤销的其他限制继续有效。
+- 一案最多80条，单条各文字字段最多360字符，保存输入仍限40000字节。容量紧张时先让用户决定哪些合并或导出，保留反例、未解除限制和纠正链。简报的字段解释见[长期复盘](longitudinal-learning.md)。
+
 使用Python 3.9+标准库CLI [memory.py](../../scripts/memory.py)。所有命令都需要 `--root PRIVATE_DIR`。下面的 PRIVATE_DIR、INPUT_JSON、DEST_JSON 是占位路径，调用时替换成真实绝对路径，按当前shell正确引用。
 
 ```text
@@ -17,6 +38,7 @@ python scripts/memory.py --root PRIVATE_DIR status
 python scripts/memory.py --root PRIVATE_DIR grant --confirm-consent
 python scripts/memory.py --root PRIVATE_DIR list-cases
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --brief
+python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --notebook --as-of 2026-12-28
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --summary-only
 python scripts/memory.py --root PRIVATE_DIR save --case-id relation-01 --input INPUT_JSON --expected-revision 0
 python scripts/memory.py --root PRIVATE_DIR show
@@ -31,6 +53,7 @@ python scripts/memory.py --root PRIVATE_DIR purge --confirm
 `--confirm-consent` 表示外部已经取得用户确认，脚本本身无法验证确认来源。由用户直接调用，或由支持可信用户确认的宿主调用。纯对话宿主提供便携手记。删除命令中的 `--confirm` 同样要求对应的用户指令。
 
 - grant开启记忆。pause保留已有资料，禁止咨询召回和保存。用户仍可主动查看、导出、删除。
+- 用户想带走个人复盘时用 --notebook。它从 journal 整理本人说过的话、做过的事与反馈、重复事件与例外、未解除的限制。所有日期均为记录日。仅返回文本，不另写文件。先给本人检查，分享前自行删去不想透露的内容。旧记录只有摘要时，用已获准的完整当前记录与用户一起整理。
 - resume需要重新确认恢复授权。revoke撤销记忆并删除脚本管理的全部案例，保留撤销状态。purge删除状态文件，可处理损坏状态。删除后只留下不含个人信息的锁文件。
 - `list-cases` 只列案例 ID、关系简述和目的。确认案例后先用 `recall --brief` 取目标、摘要、限制、未知、行动与反馈、下次核对项及约定范围和状态。返回的 `partial=true` 表示资料不全。涉及联系人、边界、模式判断、证据核对或更新前，用 `recall --summary-only` 取完整当前记录和版本。禁止把简报当成完整记录覆盖保存。完整历史和 `show` 用于用户主动查阅。
 - 同一次经历的不同叙述共用 `context.events[].episode_id`，不同经历才分配不同匿名编号。个人感受用 `insights[].kind=observation`，兼容旧记录缺省值。归纳反复模式必须标 `kind=pattern`，引用至少两次不同经历的当事人陈述或用户报告。编号由宿主核实，脚本无法判断两段文字是否来自同一件事。旧观察不可直接当作已验证的模式。

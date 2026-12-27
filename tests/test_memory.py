@@ -212,6 +212,18 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(result['revision'], 2)
         self.assertEqual(len(result['events']), 2)
 
+    def test_dated_brief_discards_stale_summary_and_respects_pause(self):
+        self.grant()
+        self.case.update(summary='stale summary', journal=[
+            dict(id='x', recorded='2026-11-02', kind='plan', text='下周三停课')])
+        self.save()
+        args = ('recall', '--case-id', 'r1', '--brief', '--as-of', '2026-11-20')
+        brief = self.cli(*args)['brief']
+        self.assertNotIn('summary', brief)
+        self.assertEqual(brief['review']['past'][0]['until'], '2026-11-11')
+        self.cli('pause')
+        self.cli(*args, success=False)
+
     def test_history_retention(self):
         self.grant()
         for revision in range(53):
