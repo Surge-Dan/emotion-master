@@ -369,6 +369,13 @@ def run(args):
                     record = state['cases'].get(case_id)
                     if record is None:
                         return {'found': False}
+                    if getattr(args, 'focus_note', None) is not None:
+                        as_of = args.as_of or date.today().isoformat()
+                        current = record['current']
+                        focus = journal.focus(current.get('journal', []), as_of, args.focus_note)
+                        if 'constraints' in current:
+                            focus['case_constraints'] = current['constraints']
+                        return {'revision': record['revision'], 'focus': focus}
                     if getattr(args, 'notebook', False):
                         as_of = args.as_of or date.today().isoformat()
                         return {'revision': record['revision'],
@@ -436,6 +443,8 @@ def main():
     view.add_argument('--summary-only', action='store_true')
     view.add_argument('--brief', action='store_true')
     view.add_argument('--notebook', action='store_true')
+    view.add_argument('--focus-note', metavar='ID',
+                      help='Read a dated comparison using an anonymous journal note ID')
     child.add_argument('--as-of', type=journal.day, help='Local date for review (YYYY-MM-DD)')
     child = sub.add_parser('export')
     child.add_argument('--destination', required=True)
@@ -446,8 +455,8 @@ def main():
     child.add_argument('--correction', action='store_true')
     args = parser.parse_args()
     if getattr(args, 'as_of', None):
-        if not (args.brief or args.notebook):
-            parser.error('--as-of requires --brief or --notebook')
+        if not (args.brief or args.notebook or args.focus_note is not None):
+            parser.error('--as-of requires --brief, --notebook or --focus-note')
         args.as_of = args.as_of.isoformat()
     try:
         print(json.dumps(run(args)))

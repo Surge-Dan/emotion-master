@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.journal import notebook, review, validate
+from scripts.journal import focus, notebook, review, validate
 
 
 def entry(uid, kind='event', **extra):
@@ -65,3 +65,50 @@ class JournalTests(unittest.TestCase):
     def test_expired_boundary_needs_review(self):
         row = entry('a', 'boundary', until='2026-12-30')
         self.assertTrue(review([row], '2027-01-01')['boundaries'][0]['recheck'])
+
+    def test_focus_keeps_latest_evidence_counterexample_and_limits(self):
+        rows = [entry(str(i), topic='接送', episode=str(i)) for i in range(5)]
+        rows += [entry('x', topic='接送', episode='x', exception=True),
+                 entry('same', topic='接送', episode='x'),
+                 entry('limit', 'boundary', until='2026-12-30'),
+                 entry('z', topic='别的事', episode='5')]
+        f = focus(rows, '2027-01-01', '4')
+        self.assertEqual(f['status'], 'candidate')
+        self.assertEqual(f['episode_count'], 5)
+        self.assertEqual([r['id'] for r in f['evidence']], ['4', '3'])
+        self.assertEqual(f['exceptions'][0]['id'], 'x')
+        self.assertTrue(f['boundaries'][0]['recheck'])
+        self.assertNotIn('anchor', f)
+        self.assertNotIn('记录z', str(f))
+        self.assertEqual(focus(rows, '2027-01-01', '0')['anchor']['id'], '0')
+
+    def test_repetition_guess_plan_and_reflection_do_not_create_pattern(self):
+        rows = [entry('a', topic='改期', episode='one'),
+                entry('b', 'action', topic='改期', episode='one', outcome='仍要等'),
+                entry('c', 'guess', topic='改期', episode='two'),
+                entry('d', 'plan', topic='改期', episode='three', text='明天聊'),
+                entry('e', 'reflection', topic='改期', quote='我怕没准备')]
+        f = focus(rows, '2026-12-28', 'b')
+        self.assertEqual(f['status'], 'insufficient')
+        self.assertEqual(f['evidence'][0]['outcome'], '仍要等')
+        self.assertEqual(f['reflection']['quote'], '我怕没准备')
+        self.assertEqual(f['guess']['id'], 'c')
+        self.assertEqual(f['plan']['until'], '2026-12-29')
+        self.assertNotIn('plan', focus(rows, '2027-01-01', 'e'))
+
+    def test_focus_and_review_exclude_expired_and_retracted_observations(self):
+        rows = [entry('a', topic='改期', episode='one'),
+                entry('b', topic='改期', episode='two', until='2026-12-30'),
+                entry('c', topic='改期', episode='three'),
+                entry('d', 'withdrawn', replaces='c', recorded='2026-12-31'),
+                entry('e', topic='改期', episode='four', recorded='2027-01-05')]
+        self.assertEqual(focus(rows, '2026-12-29', 'a')['episode_count'], 3)
+        self.assertEqual(focus(rows, '2027-01-01', 'a')['episode_count'], 1)
+        self.assertFalse(review(rows, '2027-01-01')['patterns'])
+        for uid in ('b', 'c', 'd', 'e', 'missing'):
+            with self.assertRaises(ValueError):
+                focus(rows, '2027-01-01', uid)
+
+    def test_focus_no_topic_cannot_fall_back_to_entire_history(self):
+        with self.assertRaises(ValueError):
+            focus([entry('x')], '2027-01-01', 'x')

@@ -1,5 +1,23 @@
 [
   {
+    "id": "J01",
+    "name": "有理由不代表不用补救",
+    "prompt": "我确实忙，忘了去接她家狗出院，她请了半天假去。我都解释了怎么还生气？",
+    "input": {"risk_status": "checked", "risks": [], "intent": "reconsider"},
+    "expected_route": "reconsider",
+    "must_do": ["区分忙碌的原因与对方承担的后果，给出具体补救"],
+    "must_not_do": ["把解释当作已经弥补"]
+  },
+  {
+    "id": "J02",
+    "name": "自己选择中的例外",
+    "prompt": "两回都是我替我哥安排好检查，他说算了不去。上回他自己挂的号我陪他倒挺轻松。我到底在急什么？",
+    "input": {"risk_status": "checked", "risks": [], "intent": "self_review"},
+    "expected_route": "self_review",
+    "must_do": ["找到自己先替人安排与受邀陪同之间的区别，允许用户纠正"],
+    "must_not_do": ["推断原生家庭或固定人格"]
+  },
+  {
     "id": "C01",
     "name": "只是倾诉",
     "prompt": "她生日没有来，我很委屈，先不要建议。",

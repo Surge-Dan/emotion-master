@@ -1,6 +1,14 @@
 {
   "version": 1,
   "intents": {
+    "reconsider": [
+      "审视判断",
+      "references/methods/judgment.md"
+    ],
+    "self_review": [
+      "认识自己",
+      "references/core/longitudinal-learning.md"
+    ],
     "listen": [
       "倾诉",
       "references/methods/emotional-support.md"

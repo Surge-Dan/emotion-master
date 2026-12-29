@@ -12,9 +12,18 @@
 
 连续跟进的案例可以在原案例上增加 journal。用当地日期运行 `recall --case-id relation-01 --brief --as-of 2026-12-28`，省略日期默认运行机器的本地日期。新增、纠正之前仍用 --summary-only 读取完整当前记录，再按原版号保存。旧记录缺少 journal 时保留原有行为。有 journal 时简报用 review 代替容易过时的 summary 和 next_check，完整记录仍可查。第一次转换前把需要沿用的约定、行动与本人原话逐一核实，不能丢掉旧限制。
 
+### 只看同一个困扰
+
+用户同意查看这个议题，并且已知一条仍有效、带主题的匿名记录编号时，可以用 `recall --case-id relation-01 --focus-note e2 --as-of 2027-01-08`。编号可以从之前授权的手记或简报取得，命令行不传私人原话。不能定位时请用户选案例，禁止跨档案猜测。
+
+- 仅比较同一案例中去掉两端空白后主题相同的记录。最多展示最近两件支持事例和一件不同的经历，另给各自总数。相同经历只算一次，有反例优先保留，再优先保留带结果的行动。记录日期不能代替事件发生时间。
+- 猜想、原话、计划各保留同主题最近一条，单独看待。锚定记录若不在选取范围，单独返回供用户核对。当前案例的限制、日记中的边界和撤回另行保留，不能据此推断对方愿意重新联系。
+- `insufficient` 表示独立支持事例不足两次，`candidate` 也只是一条待核对的线索。过期、被更正、被撤回、尚未记录或没有主题的编号不能用来打开一段历史。选不到就报告缺口，不自动扩大读取范围。
+- 此视图只用于比较。未标日期的案例限制是当前提醒，回看过去时需要另行核实。存储仍是完整快照，减少的是送给宿主的材料。确认长期结论和修改档案仍需检查当前完整记录。
+
 ### 每轮怎样记
 
-只追加本轮新信息。先检查用户是否允许本轮读写和设备是否安全。按用户原话决定诉求、情境、风险与联系条件，交给路由器。新内容先在会话中预览，核对后才写入。不要把聊天原文整段复制进去。以下是 journal 的一个片段。
+只追加本轮新信息。先检查用户是否允许本轮读写和设备是否安全。按用户原话决定诉求、情境、风险与联系条件，必要时用路由器核对。新内容先在会话中预览，核对后才写入。不要把聊天原文整段复制进去。以下是 journal 的一个片段。
 
 当用户提到能被别人看到的设备，先停下读写。不要在那台设备上展示旧记录。换设备后，过往的施压经历仍值得留意，但当前能否私下使用、本人是否愿意恢复记录要分开确认。确认后只补本人同意留下的变化，例如“本月改由其他人排班”。中间没记录的事保持未知。收到“这次单独聊”时，先跳过召回，再处理这条来信。
 
@@ -38,6 +47,7 @@ python scripts/memory.py --root PRIVATE_DIR status
 python scripts/memory.py --root PRIVATE_DIR grant --confirm-consent
 python scripts/memory.py --root PRIVATE_DIR list-cases
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --brief
+python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --focus-note e2 --as-of 2027-01-08
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --notebook --as-of 2026-12-28
 python scripts/memory.py --root PRIVATE_DIR recall --case-id relation-01 --summary-only
 python scripts/memory.py --root PRIVATE_DIR save --case-id relation-01 --input INPUT_JSON --expected-revision 0

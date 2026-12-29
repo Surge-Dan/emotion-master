@@ -17,6 +17,47 @@ class RoutingTests(unittest.TestCase):
     def test_unknown_risk_is_not_silent_clearance(self):
         self.assertEqual(route({'intent': 'communicate'})['route'], 'clarify_safety')
 
+    def test_lean_judgment_does_not_preload_ordinary_cards(self):
+        for intent in ('reconsider', 'self_review', 'listen', 'interpret', 'decide'):
+            data = self.base(intent=intent, contexts=['money', 'diverse_identity'])
+            lean = route(data, lean=True)
+            full = route(data)
+            self.assertEqual(lean['route'], intent)
+            self.assertFalse(lean['references'])
+            self.assertEqual(set(lean['deferred_references']),
+                             set(full['references'] + full['deferred_references']))
+
+    def test_lean_only_reads_decisive_allowed_contexts(self):
+        data = self.base(intent='self_review', contexts=['money', 'adult_kink'],
+                         key_contexts=['adult_kink', 'money'], age='unknown')
+        result = route(data, lean=True)
+        self.assertEqual(len(result['references']), 1)
+        self.assertNotIn('adult-kink', str(result['references'] + result['deferred_references']))
+        self.assertFalse(route(dict(data, intent='listen'), lean=True)['references'])
+
+    def test_lean_preserves_protective_routes_even_with_priority_context(self):
+        for change in (dict(intent='reconsider', risks=['immediate_danger']),
+                       dict(intent='self_review', risks=['coercion']),
+                       dict(contact_boundary='necessary_only'), dict(contact_boundary='no_contact'),
+                       dict(intent='reconsider', risk_status='uncertain')):
+            data = self.base(contexts=['money'], key_contexts=['money'], **change)
+            full, lite = route(data), route(data, lean=True)
+            for key in ('route', 'constraints', 'memory_gate', 'reference_scope'):
+                self.assertEqual(full[key], lite[key])
+            self.assertTrue(set(lite['references']).issubset(full['references']))
+            self.assertTrue(lite['references'])
+
+    def test_lean_does_not_change_all_regression_routes(self):
+        import json
+        from scripts.route import ROOT
+        cases = json.loads((ROOT / 'resources/routing-cases.json').read_text(encoding='utf-8'))
+        for case in cases:
+            value = route(case['input'], lean=True)
+            self.assertEqual(value['route'], case['expected_route'], case['id'])
+            self.assertFalse(value['persist'])
+            self.assertTrue(all((ROOT / path).is_file() for path in
+                                value['references'] + value['deferred_references']))
+
     def test_private_recheck_is_not_recording_authority(self):
         result = route(self.base(memory='opted_in', risks=['coercion']))
         self.assertEqual(result['memory_gate'], 'confirm_private')

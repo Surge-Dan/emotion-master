@@ -224,6 +224,22 @@ class MemoryTests(unittest.TestCase):
         self.cli('pause')
         self.cli(*args, success=False)
 
+    def test_focused_recall_case_isolation_constraints_and_consent(self):
+        self.grant()
+        self.case.update(constraints='No invitations', journal=[
+            dict(id='a', recorded='2026-10-07', kind='event', text='one', topic='contact', episode='e1')])
+        self.save()
+        self.case['journal'][0]['text'] = 'other relationship'
+        self.save(case_id='r2')
+        args = ('recall', '--case-id', 'r1', '--focus-note', 'a', '--as-of', '2026-10-08')
+        result = self.cli(*args)
+        self.assertEqual(result['focus']['case_constraints'], 'No invitations')
+        self.assertEqual(result['focus']['evidence'][0]['text'], 'one')
+        self.assertNotIn('other relationship', str(result))
+        self.assertNotIn('summary', str(result))
+        self.cli('pause')
+        self.cli(*args, success=False)
+
     def test_history_retention(self):
         self.grant()
         for revision in range(53):

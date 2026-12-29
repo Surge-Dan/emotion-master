@@ -3,6 +3,7 @@
 Use stdin so sensitive conversation text never needs a command-line argument.
 Only categorical fields are accepted; the host remains responsible for assessment.
 """
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -27,7 +28,7 @@ def memory_gate(result, *, private_confirmed=False):
     return 'check_consent'
 
 
-def route(data):
+def route(data, *, lean=False):
     if not isinstance(data, dict) or set(data) - FIELDS:
         raise ValueError('Expected routing fields only; raw conversation is not accepted')
     defaults = {'intent': 'listen', 'risk_status': 'uncertain', 'emotion': 'unknown',
@@ -132,10 +133,23 @@ def route(data):
             if path not in references and path not in deferred:
                 deferred.append(path)
     ordinary = selected in CONFIG['intents'] or selected in ('emotional_support', 'logistics_only', 'respect_boundary')
-    if ordinary:
+    if ordinary and not lean:
         slots = max(0, 3 - len(references))
         references.extend(deferred[:slots])
         deferred = deferred[slots:]
+    elif ordinary and selected in CONFIG['intents']:
+        # Keep the full catalog available for offline checks. In a conversation,
+        # only explicit decision-changing conditions merit a preloaded card.
+        # A life stage, relationship type or request to listen is not one.
+        needed = []
+        if selected != 'listen':
+            for key in keys:
+                stem = CONFIG['contexts'][key][1]
+                path = f'references/knowledge/{stem}.md'
+                if path in deferred and path not in needed:
+                    needed.append(path)
+        deferred = [path for path in references + deferred if path not in needed]
+        references = needed
     result = dict(state, route=selected, references=references, deferred_references=deferred,
                 constraints=constraints, allow_emotional_support=True,
                 reference_scope=('background_and_personal_support_only' if state['contact_boundary'] == 'no_contact'
@@ -149,12 +163,16 @@ def route(data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lean', action='store_true',
+                        help='Only preload decisive conditions and protective routes')
+    args = parser.parse_args()
     try:
         # Bound input size; this CLI takes metadata, never a chat transcript.
         raw = sys.stdin.read(65537)
         if len(raw) > 65536:
             raise ValueError('Routing input is too large')
-        result = route(json.loads(raw))
+        result = route(json.loads(raw), lean=args.lean)
     except (ValueError, TypeError):
         print(json.dumps({'error': 'Invalid routing input; use documented categorical fields'}), file=sys.stderr)
         return 2

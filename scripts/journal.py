@@ -81,17 +81,26 @@ def deadline(row):
     return None
 
 
-def patterns(rows):
+def _representatives(rows):
+    def priority(item):
+        return (item.get('exception', False), 'outcome' in item, item['recorded'])
+
     groups = {}
     for row in rows:
         if row['kind'] not in ('event', 'action') or not (row.get('topic') and row.get('episode')):
             continue
         group = groups.setdefault(row['topic'].strip(), {})
         episode = row['episode']
-        if episode not in group or row.get('exception'):
+        # One representative per occurrence. Never lose a counterexample to a
+        # later retelling, and prefer an actual outcome over an action alone.
+        if episode not in group or priority(row) > priority(group[episode]):
             group[episode] = row
+    return groups
+
+
+def patterns(rows):
     result = []
-    for topic, group in groups.items():
+    for topic, group in _representatives(rows).items():
         evidence = [x['id'] for x in group.values() if not x.get('exception')]
         if len(evidence) >= 2:
             result.append(dict(topic=topic, evidence=evidence, status='candidate',
@@ -130,7 +139,55 @@ def review(rows, as_of):
         else:
             bucket = 'events'
         result[bucket].append(row)
-    return dict(result, as_of=as_of, patterns=patterns(live))
+    expired = {r['id'] for r in result['past']}
+    return dict(result, as_of=as_of,
+                patterns=patterns(r for r in live if r['id'] not in expired))
+
+
+def focus(rows, as_of, note_id):
+    """Read a single topic in one case. Never infer a topic by fuzzy matching."""
+    view = review(rows, as_of)
+    # An expired or superseded note must not reopen a topic.
+    active = {r['id']: r for key in ('events', 'outcomes', 'verify', 'pending', 'self')
+              for r in view[key]}
+    current = [active[r['id']] for r in rows if r['id'] in active]
+    anchor = next((r for r in current if r['id'] == note_id), None)
+    if anchor is None or not anchor.get('topic'):
+        raise ValueError('Choose an active note with a topic in this case')
+    topic = anchor['topic'].strip()
+    relevant = [r for r in current if r.get('topic', '').strip() == topic]
+    # Only observed episodes can establish recurrence. Hypotheses and plans
+    # are shown separately, not merged into the evidence.
+    observed = [r for r in relevant if r['kind'] in ('event', 'action') and r.get('episode')]
+    reps = _representatives(observed).get(topic, {})
+    position = {r['id']: i for i, r in enumerate(current)}
+    def recency(item):
+        return item['recorded'], position[item['id']]
+
+    recent = sorted(reps.values(), key=recency, reverse=True)
+    examples = [r for r in recent if not r.get('exception')]
+    exceptions = [r for r in recent if r.get('exception')]
+
+    def compact(item):
+        return {k: v for k, v in item.items() if k != 'topic'}
+
+    result = dict(as_of=as_of, topic=topic, partial=True,
+                  anchor_id=note_id,
+                  evidence=[compact(r) for r in examples[:2]],
+                  exceptions=[compact(r) for r in exceptions[:1]],
+                  status='candidate' if len(examples) >= 2 else 'insufficient',
+                  episode_count=len(examples), exception_count=len(exceptions),
+                  boundaries=view['boundaries'])
+    for kind in ('guess', 'reflection', 'plan'):
+        latest = max((r for r in relevant if r['kind'] == kind),
+                     key=recency, default=None)
+        if latest:
+            result[kind] = compact(latest)
+    included = {r['id'] for r in result['evidence'] + result['exceptions']}
+    included.update(result[k]['id'] for k in ('guess', 'reflection', 'plan') if k in result)
+    if note_id not in included:
+        result['anchor'] = compact(anchor)
+    return result
 
 
 def notebook(rows, as_of):
